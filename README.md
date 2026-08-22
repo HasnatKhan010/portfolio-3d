@@ -1,6 +1,6 @@
 # Hasnat Khan — 3D portfolio
 
-A second portfolio: the same work as [my main site](https://hasnatkhan.dev),
+A second portfolio: the same work as [my main site](https://hasnatkhan.tech),
 told through a 3D scene instead of a document.
 
 React 18 · TypeScript · Three.js · GSAP · Vite · deployed on Vercel.
