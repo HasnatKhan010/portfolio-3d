@@ -191,9 +191,7 @@ so even a photo texture wouldn't line up with them.
 
 ---
 
+
 ## Licence
 
-MIT for this repository's source — see [LICENSE](LICENSE). Bundled
-third-party files keep their own licences, listed in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The Stockfish build in
-`public/` is GPLv3.
+Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. Third-party files retain their respective notices.
