@@ -1,198 +1,306 @@
-# Hasnat Khan — 3D portfolio
+# Hasnat Khan — 3D Portfolio
 
-A second portfolio: the same work as [my main site](https://hasnatkhan.tech),
-told through a 3D scene instead of a document. Content for both comes from one
-place — `src/config.ts` here — so the two cannot drift apart.
+> An interactive 3D portfolio that presents the same professional profile and work as the main portfolio, reimagined as an immersive digital workspace.
 
-React 18 · TypeScript · Three.js · GSAP · Vite · deployed on Vercel.
+**Live Preview:** https://hasnatkhan010.vercel.app/
+
+**Main Portfolio:** https://hasnatkhan.tech
+
+React 18 · TypeScript · Three.js · GSAP · Vite · Vercel
 
 ---
 
-## Run it
+## Overview
+
+This project is a second presentation of my portfolio. Instead of a traditional document-style layout, it places the content inside an interactive 3D environment with animation, motion, and a playable chess experience.
+
+Both portfolio experiences are driven by the same central configuration file, [`src/config.ts`](src/config.ts). That keeps the profile, projects, experience, certifications, technology stack, social links, and interactive copy consistent across the two sites.
+
+### Highlights
+
+* Interactive 3D portfolio scene powered by Three.js
+* GSAP-based animation and scroll interactions
+* Responsive layout with dedicated mobile and desktop behavior
+* Project and career content managed from a single configuration source
+* Integrated `/play` experience with Stockfish chess
+* Optional AI chat assistant powered by Groq
+* SEO metadata, Open Graph, Twitter cards, and JSON-LD generated from the same profile data
+* Vercel deployment with SPA routing and production caching rules
+
+---
+
+## Live Preview
+
+Visit the deployed experience:
+
+**https://hasnatkhan010.vercel.app/**
+
+The main portfolio is available at:
+
+**https://hasnatkhan.tech**
+
+---
+
+## Tech Stack
+
+| Layer        | Technology           |
+| ------------ | -------------------- |
+| UI           | React 18             |
+| Language     | TypeScript           |
+| 3D           | Three.js             |
+| Animation    | GSAP + ScrollTrigger |
+| Build        | Vite                 |
+| Chess Engine | Stockfish 10         |
+| AI Assistant | Groq API             |
+| Deployment   | Vercel               |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+* Node.js
+* npm
+
+### Install
 
 ```bash
 npm install
+```
+
+### Start development server
+
+```bash
 npm run dev
 ```
+
+### Production build
 
 ```bash
 npm run build
 ```
 
-The build is `tsc -b && vite build` — types are checked, so a type error fails
-the build rather than shipping.
+The production build runs `tsc -b && vite build`, so TypeScript errors are caught before deployment.
 
-### Optional: the `/play` chat assistant
+---
 
-Copy `.env.example` to `.env` and add a [Groq](https://console.groq.com/keys)
-key:
+## Optional `/play` AI Assistant
+
+The `/play` area can use a Groq-powered chat assistant grounded in the portfolio's own configuration data.
+
+Create a local environment file from the example:
 
 ```bash
+cp .env.example .env
+```
+
+Then add your key:
+
+```env
 GROQ_API_KEY=your_key_here
 ```
 
-Without a key everything still works — the board plays, and the chat replies
-that it isn't configured on this deployment. The key is read server-side in
-`api/chat.js` and never reaches the browser. Note that the endpoint is
-unauthenticated: it caps message count and length per request, but anyone who
-finds it can spend tokens on your account. Put a rate limit in front of it if
-that matters to you.
+The application also works without a key. In that case, the chat experience remains available but reports that the assistant has not been configured for the deployment.
+
+The key is consumed server-side by [`api/chat.js`](api/chat.js) and is never exposed directly to the browser.
+
+> The endpoint is unauthenticated. Request size and message count are capped, but a public endpoint can still consume API credits. Add an external rate limit if this deployment is intended for broad public use.
 
 ---
 
-## Where the content lives
+## Content Architecture
 
-**Almost everything is in [`src/config.ts`](src/config.ts).** Name, roles,
-about text, the six career entries, the fourteen certifications, the fifteen
-projects with their metrics and caveats, the tech stack rows, the socials, the
-`/play` copy. Edit that file and the site follows — including the `<title>`,
-meta description, social cards and JSON-LD, which `vite.config.ts` generates
-from the same object at build time so the head can't drift from the page.
+The main source of portfolio content is:
 
-Two things it doesn't cover:
+[`src/config.ts`](src/config.ts)
 
-- **The 3D character** — served as `public/models/character.enc` and driven by
-  `src/components/Character/`. The plaintext source lives in
-  `model-source/character.glb`, outside the served directory. Its colours come
-  from `config.ts`; its face does not. See
-  [Swapping the character](#swapping-the-character).
-- **Project screenshots** — optional, and currently unused: no project sets
-  `image`, so every card on the landing scroller and `/myworks` renders the
-  generated SVG from `src/components/ProjectCard.tsx`, built from the project's
-  accent colour and headline metric. Set `image` to a public-root-absolute path
-  (`/images/work/foo.png`) and it's used instead; if the file turns out to be
-  missing the `onError` falls back to the same SVG card, so a typo can't ship a
-  broken image. Note that card width feeds `Work.tsx`'s horizontal scroll
-  distance, so if you add screenshots to the scroller, add them for all five
-  projects at a consistent 4:3 — mixing images and SVG cards changes the pin
-  length.
-- **The social card** — `public/og-image.png`, 1200x630, generated from
-  `scripts/og-card.html` (that file's comment has the one-line Chrome command
-  and the font caveat). It only reaches the built HTML when the origin is known;
-  see below.
+This includes the majority of the information presented across the experience:
 
-### The canonical URL
+* Name and professional roles
+* About section
+* Career history
+* Certifications
+* Projects and project metrics
+* Technology stack
+* Social links
+* `/play` assistant copy
+* Character color configuration
 
-`vite.config.ts` reads the origin from the environment rather than hardcoding a
-domain: `SITE_URL` if set, else Vercel's `VERCEL_PROJECT_PRODUCTION_URL`. With
-neither, the canonical, `og:url` and `og:image` tags are omitted rather than
-pointing at a guess, and `twitter:card` degrades from `summary_large_image` to
-`summary` so the card doesn't render as a broken box.
+The same data also feeds the site's metadata and structured data, including the page title, description, social cards, and `Person` JSON-LD. `vite.config.ts` uses the same configuration during the build so the page content and metadata stay aligned.
 
-That gate is worth knowing about, because it fails quietly: a build with no
-origin succeeds and the site works, but shared links get no preview image.
-`VERCEL_PROJECT_PRODUCTION_URL` only reaches `process.env` when the project has
-"Automatically expose System Environment Variables" enabled — if it doesn't, set
-`SITE_URL` yourself.
+### Content That Lives Elsewhere
+
+**3D character**
+
+The encrypted model is served from `public/models/character.enc`, while the source model is kept in `model-source/character.glb`. Character logic lives under `src/components/Character/`.
+
+The configuration controls character colors, but not facial geometry or likeness.
+
+**Project visuals**
+
+Project cards can optionally use custom images through the `image` field. When no image is provided, the application generates an SVG-based project card from the project's accent color and headline metric. Missing image files also fall back to the generated card.
+
+**Social preview image**
+
+The Open Graph image is stored at `public/og-image.png` and is generated from `scripts/og-card.html`.
 
 ---
 
-## Deploying
+## Canonical URL & Social Metadata
 
-Vercel, with `vercel.json` handling the SPA rewrite, four security headers, and
-a 30-day `Cache-Control` on the four large unhashed files in `public/` — the
-three Stockfish builds (2.2 MB together) and the encrypted model (1.5 MB).
-Vite's own assets get content-hashed filenames and are cached for a year by
-Vercel automatically; these four can't be, because their names are fixed.
+The deployment origin is resolved dynamically rather than hardcoded.
 
-They're deliberately *not* marked `immutable`: replacing the model or bumping
-the Stockfish version reuses the same filename, and `immutable` would leave
-returning visitors on the old file with no way to revalidate. 30 days gets
-nearly all of the repeat-visit benefit without that trap.
+`vite.config.ts` checks:
 
-If you add a `"comment"` key or any other property to a `headers`/`rewrites`
-entry, the deploy fails schema validation — `vercel.json` allows no unknown
-properties. Explanations go here instead.
+1. `SITE_URL`
+2. Vercel's `VERCEL_PROJECT_PRODUCTION_URL`
+
+When neither value exists, the build still succeeds, but canonical and social URL metadata are omitted instead of pointing to an incorrect domain.
+
+For Vercel deployments, make sure system environment variables are exposed when relying on `VERCEL_PROJECT_PRODUCTION_URL`. Alternatively, define `SITE_URL` explicitly.
 
 ---
 
-## Engineering notes
+## Deployment
 
-Decisions and fixes worth knowing about before changing things:
+The project is designed for Vercel deployment.
 
-- **The chess engine is Stockfish, and says so.** `/play` runs Stockfish 10,
-  which is GPLv3 — a bundled artifact, not a linked library, so it keeps its
-  own terms regardless of the AGPL-3.0 licence on this repository's source. The
-  GPL text is served at `/stockfish-COPYING.txt` and the credit sits under the
-  board. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The number shown
-  in the UI is search depth, not an ELO rating.
-- **The `/play` chatbot says what it is.** It's an assistant grounded in the
-  same `config.ts` data the page renders — not a stand-in for a person — and it
-  gives the caveat whenever it quotes a headline number.
-- **The engine prefers WebAssembly**, with the asm.js build as a fallback,
-  rather than always loading the 1.5 MB asm.js file. A failed engine load
-  surfaces in the status line instead of freezing the board.
-- **Responsive gating lives in one place.** [`src/utils/breakpoints.ts`](src/utils/breakpoints.ts)
-  is the single source of truth for the two thresholds that matter: the 3D
-  character mounts above 1024px, and the loading screen is shown only when the
-  character is what's loading. Splitting those two answers is what previously
-  left tablets stuck at "Loading 0%" with the page unreachable behind it.
-- **The role-line type is capped, not fixed.** `--roleSize` in `Landing.css`
-  scales with the viewport because the lines are `white-space: nowrap`; a fixed
-  size overflows and clips mid-word. The size budget is documented at the top
-  of that file — read it before changing a font-size or adding a longer role
-  string.
-- **Fixed:** a `mousemove` listener and `requestAnimationFrame` loop that both
-  leaked on unmount in `SocialIcons`; a `ScrollTrigger` refresh listener that
-  re-registered itself on every resize; a résumé button pointing at `#`; a
-  `div.resume-button span` rule that never matched because the element is an
-  `<a>`; project numbering that rendered "010" past nine; a role animation that
-  animated elements the markup never rendered; `.cta-section` sitting 40px
-  wider than the viewport on phones because of `content-box` sizing.
-- **Added:** favicon, meta description, Open Graph and Twitter tags, JSON-LD
-  `Person`, `@types/node` scoped so browser code can't reach for `process`, and
-  input caps on the chat endpoint.
+[`vercel.json`](vercel.json) provides:
+
+* SPA rewrites
+* Security headers
+* Long-lived caching for large fixed-name assets
+
+The large public assets include the Stockfish builds and encrypted character model. They use a 30-day cache rather than `immutable`, because their filenames remain fixed and may be replaced during future updates.
+
+Vite-generated assets use content-hashed filenames and can therefore receive Vercel's longer cache lifetime safely.
 
 ---
 
-## Swapping the character
+## Engineering Notes
 
-The face is geometry, not a texture, so no value in `config.ts` will change it.
-`config.character` recolours meshes at load time — skin, hair, shirt, pants,
-shoes — and that is the whole of what configuration can do. Getting a different
-face means a different model.
+### Stockfish
 
-**The mechanics are two commands.** Put a rigged `.glb` at
-`model-source/character.glb`, then:
+The `/play` chess experience uses Stockfish 10. Stockfish is distributed under the GPLv3. The engine is bundled as a separate third-party artifact, with its corresponding license text available at `/stockfish-COPYING.txt` and attribution documented in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+The value displayed by the chess interface represents search depth, not an Elo rating.
+
+### AI Assistant
+
+The `/play` assistant is grounded in the same `src/config.ts` data rendered by the portfolio. It is presented as an assistant rather than as a substitute for the portfolio owner, and it keeps the context tied to the published profile and project information.
+
+### Chess Engine Loading
+
+The application prefers the WebAssembly Stockfish build and falls back to the asm.js build when necessary. Engine loading failures are surfaced in the interface rather than leaving the board in an indeterminate state.
+
+### Responsive Behavior
+
+Responsive behavior is centralized in:
+
+[`src/utils/breakpoints.ts`](src/utils/breakpoints.ts)
+
+The current breakpoints control when the 3D character is mounted and when the loading screen is required, preventing tablets and smaller devices from becoming stuck behind the desktop-only 3D loading flow.
+
+### Role Typography
+
+The role line is intentionally constrained because the text uses `white-space: nowrap`. Its responsive sizing is controlled through `--roleSize` in `Landing.css` so longer role strings remain within the available viewport without clipping.
+
+### Stability Fixes
+
+Several production issues have been addressed, including:
+
+* Cleanup of the `mousemove` listener and animation frame used by `SocialIcons`
+* Prevention of repeated `ScrollTrigger` refresh listener registration
+* Replacement of the invalid résumé `#` target
+* Correction of a selector that targeted a `span` while the element was an anchor
+* Correct project numbering beyond nine projects
+* Removal of an animation targeting markup that was no longer rendered
+* Fix for mobile horizontal overflow caused by `.cta-section` sizing
+
+### SEO & Metadata Improvements
+
+The project includes:
+
+* Favicon support
+* Meta description
+* Open Graph metadata
+* Twitter metadata
+* `Person` JSON-LD structured data
+* Build-time metadata generation from the central portfolio configuration
+* Scoped `@types/node` usage so browser-side code does not depend directly on `process`
+* Input limits for the chat endpoint
+
+---
+
+## Swapping the 3D Character
+
+The character's face is part of the model geometry, so it cannot be replaced through `src/config.ts`. Configuration can recolor the existing character's skin, hair, shirt, pants, and shoes, but a different likeness requires a different model.
+
+### Replace the Model
+
+Place a rigged GLB at:
+
+```text
+model-source/character.glb
+```
+
+Then run:
 
 ```bash
 npm run encrypt-model
 ```
 
-That rewrites `public/models/character.enc` (AES-256-CBC, IV prepended, read
-back off the front by `src/components/Character/utils/decrypt.ts`). The password
-is hardcoded in `character.ts`, so anyone reading the bundle can recover the
-`.glb` — this is obfuscation against casual asset scraping, not security. Treat
-the model as public.
+This regenerates:
 
-**The hard part is the contract.** The scene reaches into the model by string
-name in a dozen places, and three.js returns `undefined` for a name that isn't
-there rather than throwing. A replacement with a different rig doesn't crash the
-page — it silently loses whatever it doesn't match. What has to exist:
+```text
+public/models/character.enc
+```
 
-| Name | Kind | Used for |
-| --- | --- | --- |
-| `introAnimation`, `Blink` | animation clips | the seated intro and the eye blink (`animationUtils.ts`) |
-| `spine005` | bone | the head tilt toward the monitor (`GsapScroll.ts`) |
-| `footL`, `footR` | bones | pinned to `y = 3.36` after load, or the feet sink through the floor |
-| the 52 names in [`src/data/boneData.ts`](src/data/boneData.ts) | bones | the typing and eyebrow animations — `thighL`, `forearmR`, `f_pinky02L` and the rest |
-| `Plane.007`, `Ear.001`, `Neck`, `Hand`, `BODY.SHIRT`, `Pant`, `Shoe`, `Sole`, `hair` | meshes | the `config.character` colour map |
-| `Plane004` (group), `Material.027` (its monitor material), `screenlight` | mesh / material | the screen fading up and the flickering monitor glow |
+The encrypted asset uses AES-256-CBC with the IV stored at the front of the file and is decrypted by [`src/components/Character/utils/decrypt.ts`](src/components/Character/utils/decrypt.ts).
 
-Those names come from the original Blender file, which is why they read like
-`Plane.007` rather than `Head`. Matching them by hand in Blender is possible but
-tedious; the realistic options are to commission or generate a rig built to this
-naming, or to keep this model and accept a colour match rather than a likeness.
+The encryption password is present in the client bundle, so this process should be treated as asset obfuscation rather than true model security.
 
-**Why the colour match exists at all.** The skin and hair tones are sampled from
-the portrait on the main site, area-weighted over the face region, so both
-portfolios show the same person instead of a stock grey figure. It stops at
-colour: the eyes and eyebrows are separate meshes sitting in front of the head,
-so even a photo texture wouldn't line up with them.
+### Model Naming Contract
+
+The current character implementation expects specific animation, bone, mesh, group, and material names. A replacement model with a different naming scheme may load successfully while silently breaking specific animations or recoloring behavior.
+
+Key dependencies include:
+
+| Name                                                                                 | Type                             | Purpose                             |
+| ------------------------------------------------------------------------------------ | -------------------------------- | ----------------------------------- |
+| `introAnimation`, `Blink`                                                            | Animation clips                  | Intro and eye-blink animations      |
+| `spine005`                                                                           | Bone                             | Head movement toward the monitor    |
+| `footL`, `footR`                                                                     | Bones                            | Foot placement after model load     |
+| Names in [`src/data/boneData.ts`](src/data/boneData.ts)                              | Bones                            | Typing and facial/eyebrow animation |
+| `Plane.007`, `Ear.001`, `Neck`, `Hand`, `BODY.SHIRT`, `Pant`, `Shoe`, `Sole`, `hair` | Meshes                           | Character color mapping             |
+| `Plane004`, `Material.027`, `screenlight`                                            | Group / material / light element | Monitor and screen effects          |
+
+These names originate from the Blender source model and form part of the runtime contract.
 
 ---
 
+## Project Structure
+
+```text
+.
+├── api/                     # Server-side API endpoints
+├── model-source/            # Unserved source 3D model
+├── public/                  # Public assets and third-party files
+├── scripts/                 # Build and metadata utilities
+├── src/
+│   ├── components/          # React and 3D components
+│   ├── data/                # Animation / character data
+│   ├── utils/               # Shared runtime utilities
+│   └── config.ts            # Canonical portfolio content
+├── vercel.json              # Deployment rules
+└── vite.config.ts           # Build-time metadata configuration
+```
+
+---
 
 ## Licence
 
-Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. Third-party files retain their respective notices.
+This repository is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
+
+Third-party components and bundled files retain their respective licenses and notices. See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) for third-party licensing information.
