@@ -109,6 +109,13 @@ export const config = {
     description:
       "I build retrieval systems and the pipelines that keep them alive — including one that answers Roman-Urdu questions from Urdu-script documents at 2.3× the baseline, on no GPU.",
     resumeUrl: "/HasnatKhan_CV.pdf",
+    /** Portrait shown at the close of the page, in the Contact section.
+     *  Deliberately the black-and-white frame: the page is #0b080c with a
+     *  violet accent, and a warm-lit or blue-sky photograph fights it. If the
+     *  file is missing the Contact section renders without it rather than
+     *  showing a broken image. */
+    photo: "/images/hasnat.png",
+    photoAlt: "Hasnat Khan",
   },
 
   social: {
@@ -116,6 +123,11 @@ export const config = {
     email: "hk5610504@gmail.com",
     location: "Islamabad, Pakistan",
     timezone: "PKT, UTC+5",
+    /** The primary portfolio. This site is the second one — a 3D telling of
+     *  the same work — so it links out to the main site rather than the other
+     *  way round. Not used as this site's canonical origin: that comes from
+     *  SITE_URL / Vercel at build time (see vite.config.ts). */
+    mainSite: "https://hasnatkhan.tech",
   },
 
   /* ───────────────────────────  ABOUT  ─────────────────────────── */
@@ -125,7 +137,7 @@ export const config = {
     /** Set in very large type — one paragraph is the design, not a limit
      *  to work around. Keep it under ~60 words. */
     description:
-      "I build retrieval systems and the pipelines that keep them alive. I came at this from underneath — x86 assembly, C, manual system calls, then classifiers in raw NumPy before trusting a framework — which is why I can tell a bad gradient from a container that won't start. Every number on this site carries what it beat and what it cost.",
+      "I build retrieval systems and the pipelines that keep them alive. I came at this from underneath — x86 assembly, C, manual system calls, then classifiers in raw NumPy before trusting a framework — which is why I can tell a bad gradient from a container that won't start. Every number on this site carries what it cost, or what it doesn't prove.",
     facts: [
       { value: "3", label: "roles — two internships and a national programme" },
       { value: "14", label: "certifications, all independently verifiable" },
@@ -151,7 +163,9 @@ export const config = {
       responsibilities: [
         "Fine-tuned DistilBERT to 98.33% accuracy and 0.9830 macro-F1 on 419 held-out articles — then reported that it cost 1,700× the training time of the linear baseline it beat by two points.",
         "Ran the same backbone frozen and fine-tuned to attribute the gain: frozen embeddings beat TF-IDF by only +0.24 F1, so nearly all the advantage is in fine-tuning, not in the pre-trained weights.",
-        "Wrote C_NPMI, C_UMass and topic-diversity metrics from their mathematical definitions after gensim wouldn't build on Python 3.14, then swept topic count under a rule declared before results were seen.",
+        "Trained a Random Forest to 1.213 kWh RMSE on a year of 15-minute industrial energy readings (~35,040 records), then priced PCA compression: 11 components at 95% variance raised RMSE by 171%.",
+        "Wrote C_NPMI, C_UMass and topic-diversity metrics from their mathematical definitions after gensim wouldn't build on Python 3.14, then swept topic count under a rule declared before results were seen — 89.1% topic purity with no labels ever shown to the model.",
+        "Segmented ~9,000 credit-card customers into four behavioural profiles with K-Means, validated by elbow, silhouette and a Ward-linkage dendrogram, and mapped each segment to a retail-banking action.",
         "Shipped every week as something runnable — Streamlit dashboards and a FastAPI service — with one shared clean_text() module so training and live inference could not drift apart.",
       ],
       technologies: [
@@ -219,8 +233,9 @@ export const config = {
         "Final stretch of a BS in Computer Science, currently in the 6th semester, studied alongside full-time work.",
       responsibilities: [
         "AI and data — Artificial Intelligence, Machine Learning, Database Systems, Advanced Database Management.",
+        "Core computer science — Programming Fundamentals, Object-Oriented Programming, Data Structures, Design & Analysis of Algorithms, Software Engineering, Web Technologies.",
         "Systems and security — Operating Systems, Computer Organization & Assembly Language, Information Security, Computer Networks.",
-        "Foundations — Linear Algebra, Probability & Statistics, Discrete Structures, Design & Analysis of Algorithms.",
+        "Foundations — Linear Algebra, Probability & Statistics, Discrete Structures, Introduction to ICT.",
       ],
       technologies: ["Algorithms", "Operating Systems", "Information Security", "Databases"],
     },
@@ -419,7 +434,7 @@ export const config = {
       category: "Applied ML",
       technologies: "PyTorch, Hugging Face, scikit-learn, spaCy, Streamlit, FastAPI",
       description:
-        "Six weeks of applied ML shipped as six self-contained projects. Each has its own README, notebooks, figures and a running app — the whole arc from exploratory analysis on retail invoices to fine-tuning DistilBERT and benchmarking it honestly against three cheaper baselines.",
+        "Eight weeks of applied ML shipped as six self-contained projects. Each has its own README, notebooks, figures and a running app — the whole arc from exploratory analysis on retail invoices to fine-tuning DistilBERT and benchmarking it honestly against three cheaper baselines.",
       link: "https://github.com/HasnatKhan010/ITSimplera_Institute_AI-ML_internship",
       accent: "ml",
       metric: {
@@ -603,7 +618,7 @@ export const config = {
         value: "3",
         label: "Architectures, gate by gate",
         caveat:
-          "RNN, LSTM and GRU derived before any framework code. A study repository — the applied NLP tasks are small.",
+          "RNN, LSTM and GRU each derived by hand before any framework code, then rebuilt in TensorFlow and applied to NLP tasks. A study repository — no benchmark numbers are published, so there is nothing here to hold against a baseline.",
       },
     },
     {
@@ -785,11 +800,11 @@ export const config = {
     ],
     [
       { name: "FastAPI", slug: "fastapi/fastapi-original" },
-      { name: "Flask", slug: "flask/flask-original" },
+      { name: "Matplotlib", slug: "matplotlib/matplotlib-original" },
       { name: "Streamlit", slug: "streamlit/streamlit-original" },
       { name: "MongoDB", slug: "mongodb/mongodb-original" },
       { name: "MariaDB", slug: "mariadb/mariadb-original" },
-      { name: "PostgreSQL", slug: "postgresql/postgresql-original" },
+      { name: "Vite", slug: "vitejs/vitejs-original" },
       { name: "Express", slug: "express/express-original" },
       { name: "Tailwind", slug: "tailwindcss/tailwindcss-original" },
     ],
@@ -874,7 +889,10 @@ export const config = {
    * Do not describe this engine as mine. See THIRD-PARTY-NOTICES.md.
    */
   play: {
-    title: "Play a game",
+    /** The label on the CTA button and the /play page's heading. It names
+     *  both things on that page — a button that only said "Play a game"
+     *  hid the assistant behind a word nobody would click for it. */
+    title: "Play chess, ask my AI",
     engineName: "Stockfish",
     engineCredit:
       "Stockfish — copyright T. Romstad, M. Costalba, J. Kiiski, G. Linscott and contributors, compiled to WebAssembly by Niklas Fiekas. Licensed under the GNU GPL v3. Not my work.",

@@ -21,5 +21,10 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts"]
+  /* api/ is the Vercel serverless function. Vercel compiles it independently,
+     so without listing it here a type error in it would only surface as a
+     failed deploy rather than a failed `npm run build`. It belongs to this
+     project rather than the app one because it runs on Node, not in a
+     browser. */
+  "include": ["vite.config.ts", "api"]
 }

@@ -75,13 +75,14 @@
   text-align: right;
 }
 
-.work-title h3 {
+.work-title .work-index {
   font-size: 50px;
   line-height: 50px;
   margin: 0;
   font-weight: 600;
 }
 
+.work-info h3,
 .work-info h4 {
   font-size: 26px;
   font-weight: 500;
@@ -168,7 +169,7 @@
 }
 
 @media only screen and (max-width: 1400px) {
-  .work-title h3 {
+  .work-title .work-index {
     font-size: 35px;
   }
 
@@ -176,7 +177,8 @@
     font-size: 13px;
   }
 
-  .work-info h4 {
+  .work-info h3,
+.work-info h4 {
     font-size: 15px;
   }
 
@@ -298,6 +300,7 @@
     min-height: auto;
   }
 
+
   .work-flex {
     flex-direction: column;
     margin-left: 0;
@@ -324,12 +327,13 @@
     margin-bottom: 20px;
   }
 
-  .work-title h3 {
+  .work-title .work-index {
     font-size: 30px;
     line-height: 30px;
   }
 
-  .work-info h4 {
+  .work-info h3,
+.work-info h4 {
     font-size: 18px;
   }
 
@@ -348,5 +352,43 @@
 
   .see-all-works p {
     font-size: 14px;
+  }
+}
+
+/* Work.tsx does not build the pinned horizontal scroll under reduced motion,
+   which leaves .work-flex a row inside a viewport-height section that never
+   translates: card 01 visible, 02 through 05 off the right edge.
+
+   Only the layout half of the mobile block above is repeated here — enough to
+   turn the row into a column and let the section grow to fit it. The type
+   scale and padding are deliberately left alone, because this branch is
+   reached at any width and a desktop reader should still get desktop
+   typography. */
+@media (prefers-reduced-motion: reduce) {
+  .work-section {
+    height: auto;
+    min-height: auto;
+  }
+
+  .work-flex {
+    flex-direction: column;
+    margin-left: 0;
+    padding-right: 0;
+    gap: 0;
+  }
+
+  .work-box {
+    width: 100%;
+    max-width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #363636;
+  }
+
+  .work-flex .work-box:nth-child(even) {
+    flex-direction: column;
+  }
+
+  .work-box-cta {
+    border-bottom: none;
   }
 }

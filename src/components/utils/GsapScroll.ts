@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import gsap from "gsap";
+import { prefersReducedMotion } from "../../utils/reducedMotion";
 
 /* setCharTimeline() runs once per GLB load (character.ts) and again on every
    qualifying window resize (resizeUtils.ts → handleResize), and that resize
@@ -40,10 +41,70 @@ export function setCharTimeline(
   camera: THREE.PerspectiveCamera
 ) {
   disposeCharExtras();
+  const reduced = prefersReducedMotion();
   let intensity: number = 0;
-  screenFlickerInterval = setInterval(() => {
-    intensity = Math.random();
-  }, 200);
+  /* The flicker is ambient motion with no end state — the one thing reduced
+     motion most clearly rules out. Skipping the timer also keeps a 5Hz wake-up
+     off the main thread for the life of the page. */
+  if (!reduced) {
+    screenFlickerInterval = setInterval(() => {
+      intensity = Math.random();
+    }, 200);
+  }
+  let screenLight: any, monitor: any;
+  character?.children.forEach((object: any) => {
+    if (object.name === "Plane004") {
+      object.children.forEach((child: any) => {
+        child.material.transparent = true;
+        child.material.opacity = 0;
+        if (child.material.name === "Material.027") {
+          monitor = child;
+          child.material.color.set("#FFFFFF");
+        }
+      });
+    }
+    if (object.name === "screenlight") {
+      object.material.transparent = true;
+      object.material.opacity = 0;
+      object.material.emissive.set("#C8BFFF");
+      if (!reduced) {
+        screenFlickerTimeline = gsap
+          .timeline({ repeat: -1, repeatRefresh: true })
+          .to(object.material, {
+            emissiveIntensity: () => intensity * 8,
+            duration: () => Math.random() * 0.6,
+            delay: () => Math.random() * 0.1,
+          });
+      }
+      screenLight = object;
+    }
+  });
+  let neckBone = character?.getObjectByName("spine005");
+
+  if (reduced) {
+    /* Everything below is either scroll-scrubbed parallax or a camera move,
+       so none of it is built. That leaves one thing to repair: the walk above
+       just parked the monitor and its screenlight at opacity 0 because tl2 is
+       what normally raises them, and skipping tl2 would leave the character
+       sitting at a dead black screen.
+
+       emissiveIntensity 4 is the midpoint of the flicker's 0–8 range, so
+       lighting.ts — which multiplies this straight into the point light on
+       the character's face — lands on the same average brightness the
+       animated version averages out to, just without the pulse.
+
+       .what-box-in is display:flex in WhatIDo.css and only tl2 ever sets it
+       to none, so it needs nothing here; it is set anyway because that
+       coupling lives in another file and a silently empty section is an
+       expensive way to find out it changed. */
+    if (monitor) gsap.set(monitor.material, { opacity: 1 });
+    if (screenLight) {
+      gsap.set(screenLight.material, { opacity: 1, emissiveIntensity: 4 });
+    }
+    gsap.set(".what-box-in", { display: "flex" });
+    return;
+  }
+
   const tl1 = gsap.timeline({
     scrollTrigger: {
       trigger: ".landing-section",
@@ -71,33 +132,6 @@ export function setCharTimeline(
       invalidateOnRefresh: true,
     },
   });
-  let screenLight: any, monitor: any;
-  character?.children.forEach((object: any) => {
-    if (object.name === "Plane004") {
-      object.children.forEach((child: any) => {
-        child.material.transparent = true;
-        child.material.opacity = 0;
-        if (child.material.name === "Material.027") {
-          monitor = child;
-          child.material.color.set("#FFFFFF");
-        }
-      });
-    }
-    if (object.name === "screenlight") {
-      object.material.transparent = true;
-      object.material.opacity = 0;
-      object.material.emissive.set("#C8BFFF");
-      screenFlickerTimeline = gsap
-        .timeline({ repeat: -1, repeatRefresh: true })
-        .to(object.material, {
-          emissiveIntensity: () => intensity * 8,
-          duration: () => Math.random() * 0.6,
-          delay: () => Math.random() * 0.1,
-        });
-      screenLight = object;
-    }
-  });
-  let neckBone = character?.getObjectByName("spine005");
   if (window.innerWidth > 1024) {
     if (character) {
       tl1
@@ -170,6 +204,26 @@ export function setCharTimeline(
 }
 
 export function setAllTimeline() {
+  if (prefersReducedMotion()) {
+    /* Both timelines below are pure entrances — a spine that draws itself
+       down the career list, and cards that rise as they enter. Their finished
+       state is the whole content, so it is applied directly.
+
+       .career-dot is the exception worth naming: its pulse is a CSS keyframe
+       (Career.css) set to `infinite`, and the animated path relies on the
+       tween below to hand it an iteration count of 1 to settle it. Nothing
+       hands it anything here, so index.css stops it in the same media query
+       that got us into this branch. */
+    gsap.set(".career-timeline", { maxHeight: "100%", opacity: 1 });
+    gsap.set(".career-info-box", { opacity: 1 });
+    gsap.set([".certs-section h2", ".certs-lede", ".certs-card"], {
+      opacity: 1,
+      y: 0,
+    });
+    gsap.set(".certs-standalone", { opacity: 1 });
+    return;
+  }
+
   const careerTimeline = gsap.timeline({
     scrollTrigger: {
       trigger: ".career-section",

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./styles/TechStackNew.css";
 import { config } from "../config";
+import { prefersReducedMotion } from "../utils/reducedMotion";
 
 /**
  * Inverted pyramid of the stack, driven by config.techStack.
@@ -77,13 +78,27 @@ const TechItem = ({ tech }: { tech: Tech }) => {
 };
 
 const TechStackNew = () => {
+  /* WCAG 2.2.2: content that moves for more than five seconds needs a way to
+     stop it, and this video loops forever with no controls. There is no poster
+     frame to fall back to, so under prefers-reduced-motion the video simply is
+     not rendered and the container paints a static backdrop instead
+     (TechStackNew.css). Read at render, not in an effect, so the video element
+     is never created and the file is never fetched. */
+  const reduced = prefersReducedMotion();
+
   return (
     <div className="techstack-new">
-      {/* Video Background */}
-      <div className="techstack-video-container">
-        <video autoPlay loop muted playsInline className="techstack-video">
-          <source src="/video/video.webm" type="video/webm" />
-        </video>
+      {/* Decorative background — nothing here is content. */}
+      <div
+        className="techstack-video-container"
+        data-static={reduced}
+        aria-hidden="true"
+      >
+        {!reduced && (
+          <video autoPlay loop muted playsInline className="techstack-video">
+            <source src="/video/video.webm" type="video/webm" />
+          </video>
+        )}
         {/* Dark Overlay */}
         <div className="techstack-overlay"></div>
       </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./styles/Loading.css";
 import { useLoading } from "../context/LoadingProvider";
 import { config } from "../config";
+import { prefersReducedMotion } from "../utils/reducedMotion";
 
 import Marquee from "react-fast-marquee";
 
@@ -46,9 +47,11 @@ const Loading = ({ percent }: { percent: number }) => {
   return (
     <>
       <div className="loading-header">
-        <a href="/#" className="loader-title" data-cursor="disable">
+        {/* Not a link. It used to be <a href="/#">, which on the loading screen
+            meant "reload the page you are currently loading". It is a wordmark. */}
+        <span className="loader-title" data-cursor="disable">
           {config.developer.fullName.replace(/\s+/g, "")}
-        </a>
+        </span>
         <div className={`loaderGame ${clicked && "loader-out"}`}>
           <div className="loaderGame-container">
             <div className="loaderGame-in">
@@ -62,7 +65,10 @@ const Loading = ({ percent }: { percent: number }) => {
       </div>
       <div className="loading-screen">
         <div className="loading-marquee">
-          <Marquee>
+          {/* play={false} leaves the strip rendered and legible but stationary.
+              A continuously scrolling band of text across the full width is
+              the single largest piece of motion on the loading screen. */}
+          <Marquee play={!prefersReducedMotion()}>
             {/* Doubled so the strip stays filled at wide viewports. */}
             {[...config.developer.disciplines, ...config.developer.disciplines].map(
               (discipline, index) => (

@@ -56,7 +56,10 @@
   font-size: 15px;
   line-height: 15px;
   font-weight: 600;
-  color: #5e5e5e;
+  /* #5e5e5e is 3.07:1 — under AA at the 15px size this uses below
+     768px. #7d7d7d is 4.8:1 and still reads as a quiet vertical label
+     next to the white icon. */
+  color: #7d7d7d;
   cursor: pointer;
   transition: 0.5s;
   transform-origin: left bottom;

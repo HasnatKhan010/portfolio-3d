@@ -32,15 +32,22 @@ const Career = () => {
           {config.experiences.map((exp, index) => (
             <div key={index} className="career-info-box">
               <div className="career-info-in">
+                {/* h3 then h4 under the section's h2. These were h4 then h5,
+                    which skipped a level, and the big year below was an h3 —
+                    so a screen reader's outline for every single entry read
+                    role, employer, then jumped back UP to a bare number. The
+                    year is a decorative numeral, not a heading. */}
                 <div className="career-role">
-                  <h4>{exp.position}</h4>
-                  <h5>{exp.company}</h5>
+                  <h3>{exp.position}</h3>
+                  <h4>{exp.company}</h4>
                   <p className="career-meta">
                     {exp.period} · {exp.location}
                   </p>
                 </div>
                 <div className="career-when">
-                  <h3>{getDisplayYear(exp.period, exp.year)}</h3>
+                  <div className="career-year">
+                    {getDisplayYear(exp.period, exp.year)}
+                  </div>
                   <span className="career-kind">{kindLabel[exp.kind]}</span>
                 </div>
               </div>

@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Chess, Square, PieceSymbol, Color } from "chess.js";
 import StockfishEngine from "../utils/stockfishEngine";
 import { config } from "../config";
+import PageLinks from "../components/PageLinks";
+import { useDocumentMeta } from "../utils/useDocumentMeta";
 import "./Play.css";
 
 // Piece SVG components matching chess.com style with custom colors
@@ -31,67 +33,31 @@ interface MoveHistory {
   san: string;
 }
 
+/** Spoken piece names, for the square labels the board announces. */
+const PIECE_NAMES: Record<PieceSymbol, string> = {
+  p: "pawn",
+  n: "knight",
+  b: "bishop",
+  r: "rook",
+  q: "queen",
+  k: "king",
+};
+
 interface ChatMessage {
-  role: 'user' | 'assistant' | 'system';
+  role: 'user' | 'assistant';
   content: string;
 }
 
-// The Groq key lives server-side in api/chat.js — nothing secret reaches the client.
-
-/* The brief is generated from config so the assistant can only talk about
-   things this site actually claims, with the same caveats attached. If a
-   metric changes in config, the prompt changes with it. */
-const projectBrief = config.projects
-  .slice(0, 10)
-  .map((project) => {
-    const metric = project.metric;
-    const number = metric
-      ? ` Headline: ${metric.value} — ${metric.label}.` +
-        (metric.baseline ? ` It beat a baseline of ${metric.baseline}.` : "") +
-        (metric.caveat ? ` Caveat that must be stated: ${metric.caveat}` : "")
-      : "";
-    return `- ${project.title} (${project.category}; ${project.technologies}): ${project.description}${number}`;
-  })
-  .join("\n");
-
-const experienceBrief = config.experiences
-  .map(
-    (exp) =>
-      `- ${exp.position} at ${exp.company}, ${exp.period} (${exp.location}): ${exp.description}` +
-      (exp.responsibilities.length
-        ? ` Details: ${exp.responsibilities.join(" ")}`
-        : "")
-  )
-  .join("\n");
-
-const factBrief = config.about.facts
-  .map((fact) => `${fact.value} ${fact.label}`)
-  .join(", ");
-
-const SYSTEM_PROMPT = `You are an AI assistant embedded in ${config.developer.fullName}'s portfolio website. You are not ${config.developer.fullName}. You answer visitors' questions about his work.
-
-Who he is:
-- ${config.developer.fullName}, ${config.developer.title}, based in ${config.social.location} (${config.social.timezone}).
-- Contact: ${config.contact.email}. Résumé: ${config.developer.resumeUrl}.
-- In his words: ${config.about.description}
-- By the numbers: ${factBrief}.
-
-Experience and education:
-${experienceBrief}
-
-Projects on this site:
-${projectBrief}
-
-Rules:
-1. Refer to him in the third person — "Hasnat", "he", "his". Never write as him in the first person.
-2. If a visitor asks whether you are him, say plainly that you are an AI assistant on his site.
-3. Never invent numbers, dates, employers, or projects. Everything you may state is above. If it is not above, say you do not know and point the visitor at ${config.contact.email}.
-4. When you quote a headline number, give the caveat with it in the same breath. The caveats are not fine print — the honesty is the point.
-5. Do not describe the chess engine on this page as his work. It is Stockfish, licensed under the GNU GPL v3, and it is credited as such below the board.
-6. Keep answers short — two or three sentences unless asked for more.
-7. Plain, specific language. No hype, no emoji.`;
+/* The grounding prompt is built server-side, in api/chat.ts. It is ~11,400
+   characters, which is both larger than the endpoint's per-message limit — so
+   sending it from here failed every request with HTTP 400 — and pointless
+   weight in a bundle every visitor downloads. See src/utils/systemPrompt.ts. */
 
 const Play = () => {
+  useDocumentMeta(
+    `Chess & AI assistant — ${config.developer.fullName}`,
+    "Play Stockfish in the browser, or ask a language model about Hasnat Khan's projects, internships and certifications."
+  );
   const [game, setGame] = useState(new Chess());
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [possibleMoves, setPossibleMoves] = useState<Square[]>([]);
@@ -104,7 +70,11 @@ const Play = () => {
   const [playerColor] = useState<Color>("w");
   const [engineThinking, setEngineThinking] = useState(false);
   const [engineFailed, setEngineFailed] = useState(false);
+  /* Which square holds the board's single tab stop. e2 rather than a1 so the
+     first arrow press starts somewhere a game actually begins. */
+  const [focusedSquare, setFocusedSquare] = useState<Square>("e2");
   const engineRef = useRef<StockfishEngine | null>(null);
+  const boardRef = useRef<HTMLDivElement | null>(null);
 
   // Chat state
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
@@ -134,6 +104,18 @@ const Play = () => {
   useEffect(() => {
     updateGameStatus(game);
   }, [game, updateGameStatus]);
+
+  /* Moves the DOM focus to follow the roving tabindex. Guarded on focus already
+     being inside the board so that mounting the page, or the engine replying,
+     never yanks focus away from wherever the visitor actually is — including
+     the chat input alongside it. */
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board || !board.contains(document.activeElement)) return;
+    board
+      .querySelector<HTMLElement>(`[data-square="${focusedSquare}"]`)
+      ?.focus();
+  }, [focusedSquare]);
 
   useEffect(() => {
     const engine = new StockfishEngine();
@@ -266,8 +248,7 @@ const Play = () => {
 
     try {
       const messages = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        ...chatMessages.filter(m => m.role !== 'system').map(m => ({
+        ...chatMessages.map(m => ({
           role: m.role,
           content: m.content
         })),
@@ -326,7 +307,98 @@ const Play = () => {
     const key = `${piece.color}${piece.type.toUpperCase()}`;
     const svg = PIECES[key];
     if (!svg) return null;
-    return <div className="chess-piece" dangerouslySetInnerHTML={{ __html: svg }} />;
+    /* aria-hidden because the square's own aria-label names the piece. Without
+       it a screen reader reached an unlabelled graphic and announced nothing at
+       all — the whole board was silent. */
+    return (
+      <div
+        className="chess-piece"
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    );
+  };
+
+  /* Spoken square names. "e4, empty" or "e4, white knight", plus whatever is
+     true of it right now, so a keyboard user arrowing across the board hears
+     the same things a sighted player reads off the highlights. */
+  const describeSquare = (
+    square: Square,
+    piece: { type: PieceSymbol; color: Color } | null
+  ): string => {
+    /* Annotated: inferred from its one element this would be Square[], and
+       every descriptive fragment pushed below would be a type error. */
+    const parts: string[] = [square];
+    parts.push(
+      piece
+        ? `${piece.color === "w" ? "white" : "black"} ${PIECE_NAMES[piece.type]}`
+        : "empty"
+    );
+    if (selectedSquare === square) parts.push("selected");
+    if (possibleMoves.includes(square)) {
+      parts.push(piece ? "can capture here" : "can move here");
+    }
+    if (lastMove && (lastMove.from === square || lastMove.to === square)) {
+      parts.push("last move");
+    }
+    if (game.isCheck() && piece?.type === "k" && piece.color === game.turn()) {
+      parts.push("in check");
+    }
+    return parts.join(", ");
+  };
+
+  /* One tab stop for the whole board, then arrow keys inside it — the roving
+     tabindex pattern. Sixty-four separate tab stops would technically satisfy
+     "keyboard reachable" while making the board unusable to get past. */
+  const moveFocus = (from: Square, dFile: number, dRank: number) => {
+    const fileIndex = files.indexOf(from[0]);
+    const rankIndex = ranks.indexOf(from[1]);
+    if (fileIndex === -1 || rankIndex === -1) return;
+    const nextFile = files[fileIndex + dFile];
+    const nextRank = ranks[rankIndex + dRank];
+    if (!nextFile || !nextRank) return;
+    setFocusedSquare(`${nextFile}${nextRank}` as Square);
+  };
+
+  const handleSquareKeyDown = (e: React.KeyboardEvent, square: Square) => {
+    switch (e.key) {
+      case "ArrowRight":
+        e.preventDefault();
+        moveFocus(square, 1, 0);
+        break;
+      case "ArrowLeft":
+        e.preventDefault();
+        moveFocus(square, -1, 0);
+        break;
+      case "ArrowDown":
+        e.preventDefault();
+        moveFocus(square, 0, 1);
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        moveFocus(square, 0, -1);
+        break;
+      case "Home":
+        e.preventDefault();
+        setFocusedSquare(`${files[0]}${square[1]}` as Square);
+        break;
+      case "End":
+        e.preventDefault();
+        setFocusedSquare(`${files[7]}${square[1]}` as Square);
+        break;
+      case "Enter":
+      case " ":
+        e.preventDefault();
+        handleSquareClick(square);
+        break;
+      case "Escape":
+        if (selectedSquare) {
+          e.preventDefault();
+          setSelectedSquare(null);
+          setPossibleMoves([]);
+        }
+        break;
+    }
   };
 
   const isSquareLight = (file: string, rank: string): boolean => {
@@ -358,25 +430,42 @@ const Play = () => {
   };
 
   return (
-    <div className="play-page">
+    <main className="play-page">
+      {/* The page had no heading of any level, so its outline was empty and a
+          screen reader's heading list offered nothing to jump to. Visually the
+          board and the chat panel are self-evident, so the h1 is for assistive
+          tech only. */}
+      <h1 className="sr-only">
+        Play chess against Stockfish, and ask an AI assistant about Hasnat
+        Khan&apos;s work
+      </h1>
       {/* Header */}
       <div className="play-header">
         <Link to="/" className="back-button" data-cursor="disable">
           ← Back to Home
         </Link>
+        <PageLinks />
       </div>
 
       <div className="chess-container">
         {/* Chat Panel - Left Side */}
         <div className="chat-panel">
           <div className="chat-header">
-            <span className="chat-title">Ask about my work</span>
+            <h2 className="chat-title">Ask about my work</h2>
             {/* Said up front: this is a language model, not me typing. */}
             <span className="chat-subtitle">
               AI assistant · answers can be wrong
             </span>
           </div>
-          <div className="chat-messages">
+          {/* aria-live so a reply is announced when it arrives. The transcript
+              updates asynchronously; without this a screen reader user got
+              silence and no way to know an answer had landed. */}
+          <div
+            className="chat-messages"
+            role="log"
+            aria-live="polite"
+            aria-label="Conversation"
+          >
             {chatMessages.map((msg, index) => (
               <div key={index} className={`chat-message ${msg.role}`}>
                 <div className="message-content">{msg.content}</div>
@@ -387,11 +476,16 @@ const Play = () => {
                 <div className="message-content typing">
                   <span></span><span></span><span></span>
                 </div>
+                <span className="sr-only">Thinking…</span>
               </div>
             )}
           </div>
           <div className="chat-input-area">
+            <label className="sr-only" htmlFor="chat-input">
+              Ask a question about Hasnat&apos;s work
+            </label>
             <input
+              id="chat-input"
               type="text"
               className="chat-input"
               placeholder="Type a message..."
@@ -400,8 +494,13 @@ const Play = () => {
               onKeyDown={handleKeyPress}
               data-cursor="disable"
             />
-            <button className="chat-send-btn" onClick={sendMessage} data-cursor="disable">
-              ➤
+            <button
+              className="chat-send-btn"
+              onClick={sendMessage}
+              aria-label="Send message"
+              data-cursor="disable"
+            >
+              <span aria-hidden="true">➤</span>
             </button>
           </div>
         </div>
@@ -411,14 +510,15 @@ const Play = () => {
           {/* Opponent Info - Top of Board */}
           <div className="player-bar opponent-bar">
             <div className="player-info">
-              <div className="player-avatar">
+              <div className="player-avatar" aria-hidden="true">
                 <span>♞</span>
               </div>
               <div className="player-details">
                 <span className="player-name">{config.play.engineName}</span>
                 {/* Search depth, not an ELO. The template advertised a 3640
-                    rating it had no way to measure. */}
-                <span className="player-rating">
+                    rating it had no way to measure. Announced live: "Thinking…"
+                    is the only signal that the engine has the move. */}
+                <span className="player-rating" role="status" aria-live="polite">
                   {engineFailed
                     ? "Unavailable"
                     : engineThinking
@@ -427,16 +527,24 @@ const Play = () => {
                 </span>
               </div>
             </div>
-            <div className="captured-pieces">
+            <div className="captured-pieces" aria-hidden="true">
               {renderCapturedPieces(capturedWhite, 'w')}
             </div>
           </div>
 
           {/* Chess Board */}
           <div className="chess-board-wrapper">
-            <div className="chess-board">
+            <div
+              className="chess-board"
+              role="grid"
+              aria-label="Chess board. Arrow keys to move, Enter to select or move a piece, Escape to deselect."
+              ref={boardRef}
+            >
               {ranks.map((rank) => (
-                files.map((file) => {
+                /* display: contents, so the eight squares stay direct children
+                   of the CSS grid while ARIA still sees eight rows. */
+                <div className="chess-row" role="row" key={rank}>
+                  {files.map((file) => {
                   const square = `${file}${rank}` as Square;
                   const piece = getPieceAt(square);
                   const isLight = isSquareLight(file, rank);
@@ -448,19 +556,27 @@ const Play = () => {
                   return (
                     <div
                       key={square}
-                      className={`chess-square ${isLight ? 'light' : 'dark'} 
-                        ${isSelected ? 'selected' : ''} 
+                      role="gridcell"
+                      data-square={square}
+                      tabIndex={focusedSquare === square ? 0 : -1}
+                      aria-label={describeSquare(square, piece)}
+                      aria-selected={isSelected}
+                      onFocus={() => setFocusedSquare(square)}
+                      onKeyDown={(e) => handleSquareKeyDown(e, square)}
+                      className={`chess-square ${isLight ? 'light' : 'dark'}
+                        ${isSelected ? 'selected' : ''}
                         ${isLastMoveSquare ? 'last-move' : ''}
                         ${isCheck ? 'in-check' : ''}`}
                       onClick={() => handleSquareClick(square)}
                       data-cursor="disable"
                     >
-                      {/* Coordinate labels */}
+                      {/* Coordinate labels. aria-hidden because every square's
+                          own label already begins with its coordinate. */}
                       {file === (boardFlipped ? 'h' : 'a') && (
-                        <span className="coord-rank">{rank}</span>
+                        <span className="coord-rank" aria-hidden="true">{rank}</span>
                       )}
                       {rank === (boardFlipped ? '8' : '1') && (
-                        <span className="coord-file">{file}</span>
+                        <span className="coord-file" aria-hidden="true">{file}</span>
                       )}
 
                       {/* Piece */}
@@ -472,7 +588,8 @@ const Play = () => {
                       )}
                     </div>
                   );
-                })
+                  })}
+                </div>
               ))}
             </div>
           </div>
@@ -480,7 +597,7 @@ const Play = () => {
           {/* Player Info - Bottom of Board */}
           <div className="player-bar player-bar-bottom">
             <div className="player-info">
-              <div className="player-avatar">
+              <div className="player-avatar" aria-hidden="true">
                 <span>👤</span>
               </div>
               <div className="player-details">
@@ -488,7 +605,7 @@ const Play = () => {
                 <span className="player-rating">{playerColor === 'w' ? 'White' : 'Black'}</span>
               </div>
             </div>
-            <div className="captured-pieces">
+            <div className="captured-pieces" aria-hidden="true">
               {renderCapturedPieces(capturedBlack, 'b')}
             </div>
           </div>
@@ -496,8 +613,10 @@ const Play = () => {
 
         {/* Right Panel - Controls & Move History */}
         <div className="chess-side-panel right-panel">
-          {/* Game Status */}
-          <div className="game-status">
+          {/* Game Status. aria-live because this line is the only place a
+              checkmate, a draw or a check is ever stated, and it changed
+              silently after every move. */}
+          <div className="game-status" role="status" aria-live="polite">
             <span className={game.isCheck() ? 'check' : ''}>
               {engineFailed
                 ? "Engine failed to load — try a reload"
@@ -507,7 +626,7 @@ const Play = () => {
 
           {/* Move History */}
           <div className="move-history">
-            <div className="move-history-header">Moves</div>
+            <h2 className="move-history-header">Moves</h2>
             <div className="move-history-list">
               {formatMoveHistory().map((move, index) => (
                 <div key={index} className="move-row">
@@ -567,7 +686,7 @@ const Play = () => {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

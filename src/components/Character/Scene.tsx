@@ -13,6 +13,7 @@ import {
 import setAnimations from "./utils/animationUtils";
 import { disposeCharExtras } from "../utils/GsapScroll";
 import { setProgress } from "../Loading";
+import { prefersReducedMotion } from "../../utils/reducedMotion";
 
 const Scene = () => {
   const canvasDiv = useRef<HTMLDivElement | null>(null);
@@ -66,6 +67,15 @@ const Scene = () => {
       let cancelled = false;
       let rafId = 0;
 
+      /* Read once per mount. Everything perpetual about the character — the
+         looping key/typing/blink clips, the head that follows the pointer, the
+         eyebrow raise on hover — is gated on this. The render loop itself keeps
+         running: this template resizes the canvas without re-rendering it, so a
+         loop that stopped would leave a stretched or blank canvas after the
+         first window resize. A static scene re-rendered each frame is idle GPU
+         work, not motion. */
+      const reduced = prefersReducedMotion();
+
       const clock = new THREE.Clock();
 
       const light = setLighting(scene);
@@ -75,8 +85,10 @@ const Scene = () => {
       loadCharacter().then((gltf) => {
         if (cancelled) return;
         if (gltf) {
-          const animations = setAnimations(gltf);
-          hoverDivRef.current && animations.hover(gltf, hoverDivRef.current);
+          const animations = setAnimations(gltf, reduced);
+          hoverDivRef.current &&
+            !reduced &&
+            animations.hover(gltf, hoverDivRef.current);
           mixer = animations.mixer;
           let character = gltf.scene;
           scene.add(character);
@@ -153,14 +165,18 @@ const Scene = () => {
       const animate = () => {
         rafId = requestAnimationFrame(animate);
         if (headBone) {
-          handleHeadRotation(
-            headBone,
-            mouse.x,
-            mouse.y,
-            interpolation.x,
-            interpolation.y,
-            THREE.MathUtils.lerp
-          );
+          if (!reduced) {
+            handleHeadRotation(
+              headBone,
+              mouse.x,
+              mouse.y,
+              interpolation.x,
+              interpolation.y,
+              THREE.MathUtils.lerp
+            );
+          }
+          /* Not motion — this is the monitor's glow on the face, and it has to
+             be positioned every frame whether the head turns or not. */
           light.setPointLight(screenLight);
         }
         const delta = clock.getDelta();

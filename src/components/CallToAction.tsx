@@ -13,7 +13,7 @@ const CallToAction = () => {
     <div className="cta-section">
       <div className="cta-buttons">
         <Link to="/play" className="cta-btn cta-btn-play" data-cursor="disable">
-          Play a game →
+          {config.play.title} →
         </Link>
 
         <a

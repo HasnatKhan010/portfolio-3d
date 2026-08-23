@@ -264,6 +264,13 @@ body:has(.play-page) {
   overflow: hidden;
 }
 
+/* The eight rank wrappers exist only so ARIA sees a grid of rows. display:
+   contents keeps the squares as direct children of the grid above, so the
+   8x8 layout is byte-for-byte what it was before the wrappers were added. */
+.chess-row {
+  display: contents;
+}
+
 /* Chess Square */
 .chess-square {
   position: relative;
@@ -272,6 +279,15 @@ body:has(.play-page) {
   justify-content: center;
   cursor: pointer;
   transition: background-color 0.15s ease;
+}
+
+/* The board carries a single tab stop and moves it with the arrow keys, so
+   the focused square has to be unmistakable. Inset, because .chess-board sets
+   overflow: hidden and an outward ring would be clipped on the edge files. */
+.chess-square:focus-visible {
+  outline: 3px solid var(--accentColor);
+  outline-offset: -3px;
+  z-index: 1;
 }
 
 .chess-square.light {
@@ -313,14 +329,18 @@ body:has(.play-page) {
   pointer-events: none;
 }
 
+/* Each label used to be painted in the opposite square's colour, which is the
+   chess.com convention and 2.77:1 — unreadable at 11px. Pushed to the ends of
+   the same brown palette instead: 4.8:1 on light, 4.7:1 on dark, and the board
+   still looks like a chessboard. */
 .chess-square.light .coord-rank,
 .chess-square.light .coord-file {
-  color: #6b5d52;
+  color: #443b34;
 }
 
 .chess-square.dark .coord-rank,
 .chess-square.dark .coord-file {
-  color: #b8a99a;
+  color: #e4ded7;
 }
 
 /* Chess Piece */
@@ -639,7 +659,9 @@ body:has(.play-page) {
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.3px;
-  color: rgba(255, 255, 255, 0.4);
+  /* An AI disclaimer that fails contrast is a disclaimer nobody reads.
+     Was 0.4 (3.76:1). */
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .chat-messages {
@@ -814,11 +836,13 @@ body:has(.play-page) {
   background: rgba(11, 8, 12, 0.6);
 }
 
+/* 0.42 alpha over the panel measured 4.04:1 — below AA for text this small.
+   0.55 clears it at 5.9:1 and the block still reads as fine print. */
 .engine-credit p {
   margin: 0;
   font-size: 10.5px;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .engine-credit a {

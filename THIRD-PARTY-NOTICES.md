@@ -26,7 +26,7 @@ page under the board rather than presented as anything else, and the number
 shown in the UI is search depth — not an ELO rating.
 
 The engine is a bundled artifact, not a linked library, and it keeps its own
-GPLv3 terms — the MIT licence on this repository covers this repository's
+GPLv3 terms — the AGPL-3.0 licence on this repository covers this repository's
 source only. If you fork this and are unsure what that means for you, read
 the GPL text rather than taking my word for it.
 
@@ -55,6 +55,31 @@ set under its own terms. <https://github.com/react-icons/react-icons>
 
 **Geist** — Vercel. SIL Open Font License 1.1. Loaded from Google Fonts.
 <https://github.com/vercel/geist-font>
+
+---
+
+## Draco decoder (the 3D character)
+
+**Draco** — Google's mesh compression library. The character GLB is
+Draco-compressed, so the decoder ships with the site and runs in the browser.
+
+- Upstream: <https://github.com/google/draco>
+- Licence: **Apache License 2.0**
+- Files: `public/draco/draco_decoder.wasm`, `public/draco/draco_wasm_wrapper.js`
+
+Both are verbatim copies of the build distributed with three.js
+(`node_modules/three/examples/jsm/libs/draco/`), unmodified, and must stay a
+matched pair — a wrapper and a `.wasm` from different Draco builds do not
+interoperate.
+
+---
+
+## The character model and the background video
+
+`public/models/character.enc` (the 3D figure) and `public/video/video.webm`
+(the tech-stack backdrop) came with the template this site was built from and
+are used with its author's permission as part of it. They are not covered by
+this repository's AGPL-3.0 licence and are not mine to relicense.
 
 ---
 

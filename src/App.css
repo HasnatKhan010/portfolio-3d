@@ -27,3 +27,18 @@
     max-width: var(--cWidth);
   }
 }
+
+/* Shown while a route's chunk downloads. Centred on the page background rather
+   than left as unstyled black-on-white text in the corner, which is what the
+   bare fallback div looked like on a slow connection. */
+.route-fallback {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--backgroundColor);
+  color: rgba(234, 229, 236, 0.6);
+  font-size: 0.875rem;
+  letter-spacing: 2px;
+}

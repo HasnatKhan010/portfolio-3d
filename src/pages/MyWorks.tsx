@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { accentColors, config } from "../config";
 import type { Project } from "../config";
 import ProjectCard from "../components/ProjectCard";
+import PageLinks from "../components/PageLinks";
+import { useDocumentMeta } from "../utils/useDocumentMeta";
 import "./MyWorks.css";
 
 /* `project.image` being a non-empty string only means someone typed a path —
@@ -33,19 +35,31 @@ const GridImage = ({
 };
 
 const MyWorks = () => {
+  useDocumentMeta(
+    `All works — ${config.developer.fullName}`,
+    `Every project, strongest first: ${config.projects.length} builds, each headline number shown with the caveat that comes with it.`
+  );
+
   return (
     <div className="myworks-page">
       <div className="myworks-header">
         <Link to="/" className="back-button" data-cursor="disable">
           ← Back to Home
         </Link>
+        <PageLinks />
         <h1>
           All <span>Works</span>
         </h1>
+        {/* This line used to promise that every number carried "what it beat".
+            Two of the fifteen have a baseline; all fifteen have a caveat. The
+            copy now says what the data actually supports — on a portfolio whose
+            whole argument is honesty about numbers, that sentence was the one
+            place it overclaimed. */}
         <p>
           {config.projects.length} projects, strongest first. Every headline number
-          carries what it beat and what it cost — the caveat is on the card, not in
-          a footnote.
+          carries the caveat that comes with it — what it cost, or what it
+          doesn&apos;t prove. Where there&apos;s a baseline to beat, that&apos;s on
+          the card too.
         </p>
       </div>
 

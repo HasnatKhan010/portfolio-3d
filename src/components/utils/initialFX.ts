@@ -1,6 +1,7 @@
 import { TextSplitter } from "../../utils/textSplitter";
 import gsap from "gsap";
 import { lenis } from "../Navbar";
+import { prefersReducedMotion } from "../../utils/reducedMotion";
 
 export function initialFX() {
   document.body.style.overflowY = "auto";
@@ -8,6 +9,42 @@ export function initialFX() {
     lenis.start();
   }
   document.getElementsByTagName("main")[0].classList.add("main-active");
+
+  if (prefersReducedMotion()) {
+    /* The same end state as the sequence below, applied in a single frame:
+       the page reads as loaded, nothing travels and nothing blurs.
+
+       Two deliberate differences from the animated path:
+
+       1. The text is never split. Every reveal below needs per-character
+          spans to stagger, and there is nothing to stagger here — leaving
+          the headings as ordinary text nodes also keeps screen readers from
+          announcing them letter by letter.
+       2. The role lines keep only their first half. LoopText is an
+          indefinite crossfade, so it has no finished state to jump to;
+          .landing-h2-2 and .landing-h2-info-1 stay at the opacity 0 floor
+          Landing.css gives them and the visible half never changes. One
+          honest role line beats a line that swaps itself forever.
+
+       Split into two set() calls so `filter` never lands on .header, which
+       is position: fixed — a filter on it would make it a containing block
+       for its own fixed descendants. */
+    gsap.set("body", { backgroundColor: "#0b080c" });
+    gsap.set(
+      [
+        ".landing-info h3",
+        ".landing-intro h2",
+        ".landing-intro h1",
+        ".landing-h2-info",
+        ".landing-h2-1",
+        ".landing-info-h2",
+      ],
+      { opacity: 1, y: 0, filter: "blur(0px)" }
+    );
+    gsap.set([".header", ".icons-section", ".nav-fade"], { opacity: 1 });
+    return;
+  }
+
   gsap.to("body", {
     backgroundColor: "#0b080c",
     duration: 0.5,

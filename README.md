@@ -1,7 +1,8 @@
 # Hasnat Khan — 3D portfolio
 
 A second portfolio: the same work as [my main site](https://hasnatkhan.tech),
-told through a 3D scene instead of a document.
+told through a 3D scene instead of a document. Content for both comes from one
+place — `src/config.ts` here — so the two cannot drift apart.
 
 React 18 · TypeScript · Three.js · GSAP · Vite · deployed on Vercel.
 
@@ -111,8 +112,8 @@ Decisions and fixes worth knowing about before changing things:
 
 - **The chess engine is Stockfish, and says so.** `/play` runs Stockfish 10,
   which is GPLv3 — a bundled artifact, not a linked library, so it keeps its
-  own terms regardless of the MIT licence on this repository's source. The GPL
-  text is served at `/stockfish-COPYING.txt` and the credit sits under the
+  own terms regardless of the AGPL-3.0 licence on this repository's source. The
+  GPL text is served at `/stockfish-COPYING.txt` and the credit sits under the
   board. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The number shown
   in the UI is search depth, not an ELO rating.
 - **The `/play` chatbot says what it is.** It's an assistant grounded in the

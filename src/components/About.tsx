@@ -5,7 +5,10 @@ const About = () => {
   return (
     <div className="about-section" id="about">
       <div className="about-me">
-        <h3 className="title">{config.about.title}</h3>
+        {/* h2, not h3: this is the first section heading after the landing
+            h1, and every other section on the page uses h2. As an h3 it
+            skipped a level and inverted the page's outline. */}
+        <h2 className="title">{config.about.title}</h2>
         <p className="para">
           {config.about.description}
         </p>

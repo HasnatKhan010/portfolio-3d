@@ -41,13 +41,19 @@ a.contact-social {
   border-bottom: 1px solid #ccc;
   margin-bottom: 8px;
 }
-.contact-box h2 {
+/* Was an <h2> and an <h5> inside a section that opens at <h3>, which inverted
+   the heading order twice over — a screen reader's outline for this page had
+   the footer credit sitting above the section it lives in. They were never
+   headings in any real sense, so they are paragraphs now and these rules carry
+   the styling that the element names used to. Both are scoped under
+   .contact-flex to outrank the generic `.contact-flex p` sizing above. */
+.contact-flex .contact-built {
   font-weight: 400;
   font-size: 16px;
   margin: 0;
   line-height: 22px;
 }
-.contact-box h2 > span {
+.contact-flex .contact-built > span {
   color: var(--accentColor);
 }
 
@@ -63,10 +69,37 @@ a.contact-social {
   max-width: 420px;
 }
 
-.contact-box h5 {
+/* ── Portrait ───────────────────────────────────────────────────────
+   The third column. Sized in the column rather than filling it, so the
+   face reads as a person and not a banner, and given a hard aspect ratio
+   with object-fit so a portrait- or landscape-cropped file can be dropped
+   in without the layout moving. */
+.contact-portrait {
+  width: 190px;
+  height: 190px;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 10px;
+  margin-bottom: 26px;
+  /* The photograph is greyscale already; the ring is what ties it to the
+     page's accent without tinting the face. */
+  border: 1px solid rgba(194, 164, 255, 0.28);
+  filter: contrast(1.03);
+}
+
+a.contact-mainsite {
+  align-self: flex-start;
+  margin-bottom: 22px;
+  border-bottom-color: var(--accentColor);
+}
+
+.contact-flex .contact-copyright {
   font-size: 14px;
   font-weight: 500;
   line-height: 14px;
+  /* The <h5> this replaces carried a UA margin of 1.67em; restated so the
+     credit does not collapse against the line above it. */
+  margin: 24px 0 0;
   display: flex;
   gap: 8px;
   opacity: 0.5;
@@ -78,7 +111,7 @@ a.contact-social {
   .contact-social-static {
     font-size: 18px;
   }
-  .contact-box h2 {
+  .contact-flex .contact-built {
     font-size: 18px;
   }
   a.contact-social {
@@ -98,7 +131,7 @@ a.contact-social {
   .contact-social-static {
     font-size: 20px;
   }
-  .contact-box h2 {
+  .contact-flex .contact-built {
     font-size: 20px;
   }
   a.contact-social {
@@ -109,7 +142,7 @@ a.contact-social {
   .contact-section h3 {
     font-size: 55px;
   }
-  .contact-box h2 {
+  .contact-flex .contact-built {
     font-size: 22px;
   }
   a.contact-social {
@@ -121,7 +154,7 @@ a.contact-social {
     font-size: 60px;
     margin-bottom: 40px;
   }
-  .contact-box h2 {
+  .contact-flex .contact-built {
     font-size: 23px;
   }
   a.contact-social {
@@ -131,7 +164,7 @@ a.contact-social {
     margin-top: 10px;
     margin-bottom: 20px;
   }
-  .contact-box h5 {
+  .contact-flex .contact-copyright {
     font-size: 20px;
     line-height: 20px;
     gap: 10px;
@@ -141,6 +174,13 @@ a.contact-social {
   .contact-flex {
     flex-direction: column;
     gap: 40px;
+  }
+  /* Stacked, the portrait would sit at the very bottom under the credit
+     line. Ordered first in this column instead, and slightly smaller. */
+  .contact-portrait {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 20px;
   }
   .contact-flex p {
     margin-bottom: 0px;

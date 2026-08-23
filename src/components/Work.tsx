@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { config } from "../config";
 import { Link } from "react-router-dom";
 import { isMobileWidth } from "../utils/breakpoints";
+import { prefersReducedMotion } from "../utils/reducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,6 +16,15 @@ const Work = () => {
     // Pinning a horizontal scroll hijacks vertical touch scrolling; the
     // mobile layout stacks the cards instead (see Work.css).
     if (isMobileWidth()) return;
+
+    /* Reduced motion takes the same exit, but it needs help the mobile path
+       gets for free: the stacking rules are inside a max-width query, so at
+       desktop width .work-flex is still a row and four of the five cards
+       would sit off the right edge of a section that no longer translates.
+       Work.css repeats the layout half of that block under the same
+       prefers-reduced-motion query — the pin goes away and the row becomes a
+       column, so the cards are read by scrolling down. */
+    if (prefersReducedMotion()) return;
 
     let translateX: number = 0;
 
@@ -71,11 +81,17 @@ const Work = () => {
           {config.projects.slice(0, 5).map((project, index) => (
             <div className="work-box" key={project.id}>
               <div className="work-info">
+                {/* The 01/02/03 was an <h3> and the project title an <h4>,
+                    so every card announced its own ordinal as a heading and
+                    ranked the project name below it. The numeral is a label,
+                    and the title is the heading. */}
                 <div className="work-title">
-                  <h3>0{index + 1}</h3>
+                  <div className="work-index" aria-hidden="true">
+                    0{index + 1}
+                  </div>
 
                   <div>
-                    <h4>{project.title}</h4>
+                    <h3>{project.title}</h3>
                     <p>{project.category}</p>
                   </div>
                 </div>

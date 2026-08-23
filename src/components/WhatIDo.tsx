@@ -9,19 +9,29 @@ const WhatIDo = () => {
     containerRef.current[index] = el;
   };
   useEffect(() => {
+    /* The listeners have to be kept, not re-created. The previous cleanup
+       called removeEventListener with a freshly-written arrow function, which
+       is never reference-equal to the one that was added — so every listener
+       survived unmount and each remount stacked another one on the same node.
+       Two panels, one listener leaked per panel per mount. */
+    const attached: Array<{
+      node: HTMLDivElement;
+      handler: (event: MouseEvent) => void;
+    }> = [];
+
     if (ScrollTrigger.isTouch) {
       containerRef.current.forEach((container) => {
-        if (container) {
-          container.classList.remove("what-noTouch");
-          container.addEventListener("click", () => handleClick(container));
-        }
+        if (!container) return;
+        container.classList.remove("what-noTouch");
+        const handler = () => handleClick(container);
+        container.addEventListener("click", handler);
+        attached.push({ node: container, handler });
       });
     }
+
     return () => {
-      containerRef.current.forEach((container) => {
-        if (container) {
-          container.removeEventListener("click", () => handleClick(container));
-        }
+      attached.forEach(({ node, handler }) => {
+        node.removeEventListener("click", handler);
       });
     };
   }, []);
@@ -62,6 +72,7 @@ const WhatIDo = () => {
           <div
             className="what-content what-noTouch"
             ref={(el) => setRef(el, 0)}
+            tabIndex={0}
           >
             <div className="what-border1">
               <svg height="100%">
@@ -102,9 +113,14 @@ const WhatIDo = () => {
               <div className="what-arrow"></div>
             </div>
           </div>
+          {/* tabIndex so the panel can be opened without a pointer — the
+              expansion and the tool chips are gated on :hover / :focus-within
+              in WhatIDo.css. No role: nothing is toggled that assistive tech
+              cannot already read, the reveal is purely visual. */}
           <div
             className="what-content what-noTouch"
             ref={(el) => setRef(el, 1)}
+            tabIndex={0}
           >
             <div className="what-border1">
               <svg height="100%">

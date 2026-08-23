@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TextSplitter } from "../../utils/textSplitter";
+import { prefersReducedMotion } from "../../utils/reducedMotion";
 
 interface ParaElement extends HTMLElement {
   anim?: gsap.core.Animation;
@@ -28,8 +29,13 @@ export default function setSplitText() {
   /* Below 900px the reveal is skipped: the text is already in the
      viewport when these sections mount, so a scroll-triggered fade in
      would either never fire or fire off-screen. `.para`/`.title` carry no
-     opacity of their own, so skipping leaves them plainly visible. */
-  if (window.innerWidth < 900) return;
+     opacity of their own, so skipping leaves them plainly visible.
+
+     Reduced motion takes that same exit, and for the same reason it is safe:
+     the only thing these tweens contribute is the entrance. Returning here
+     also leaves the copy unsplit, so a screen reader gets whole words
+     instead of a run of single-character spans. */
+  if (window.innerWidth < 900 || prefersReducedMotion()) return;
   const paras: NodeListOf<ParaElement> = document.querySelectorAll(".para");
   const titles: NodeListOf<ParaElement> = document.querySelectorAll(".title");
 

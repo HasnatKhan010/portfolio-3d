@@ -22,6 +22,59 @@ const siteOrigin = (): string => {
 
 const pageTitle = `${site.developer.fullName} — ${site.developer.title}`;
 
+/**
+ * The three routes App.tsx serves. Kept here rather than imported from the
+ * router because the router's entries carry element factories that would drag
+ * React into the config's module graph.
+ */
+const ROUTES = ["/", "/myworks", "/play"];
+
+/**
+ * robots.txt and sitemap.xml, emitted at build time for the same reason the
+ * social tags are: the sitemap has to carry absolute URLs — the spec allows
+ * nothing else — so it can only be written once the origin is known.
+ *
+ * With no origin available the sitemap is skipped and robots.txt ships without
+ * a Sitemap: line, which is a valid robots.txt. The alternative, guessing a
+ * domain, would publish a sitemap pointing at somebody else's site.
+ */
+const crawlerFiles = (): Plugin => ({
+  name: "portfolio-crawler-files",
+  apply: "build",
+  generateBundle() {
+    const origin = siteOrigin();
+
+    const robots = [
+      "User-agent: *",
+      "Allow: /",
+      "",
+      "# The Draco decoder and the Stockfish WASM build are third-party",
+      "# binaries with no crawlable content.",
+      "Disallow: /draco/",
+      ...(origin ? ["", `Sitemap: ${origin}/sitemap.xml`] : []),
+      "",
+    ].join("\n");
+
+    this.emitFile({ type: "asset", fileName: "robots.txt", source: robots });
+
+    if (!origin) return;
+
+    const urls = ROUTES.map((route) => {
+      const loc = `${origin}${route}`;
+      /* The landing page is the one that changes when a project ships; the
+         other two are a static index and a game. */
+      const priority = route === "/" ? "1.0" : "0.7";
+      return `  <url>\n    <loc>${loc}</loc>\n    <priority>${priority}</priority>\n  </url>`;
+    }).join("\n");
+
+    this.emitFile({
+      type: "asset",
+      fileName: "sitemap.xml",
+      source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+    });
+  },
+});
+
 const htmlMeta = (): Plugin => ({
   name: "portfolio-html-meta",
   transformIndexHtml: {
@@ -203,7 +256,7 @@ const htmlMeta = (): Plugin => ({
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), htmlMeta()],
+  plugins: [react(), htmlMeta(), crawlerFiles()],
   build: {
     rollupOptions: {
       output: {

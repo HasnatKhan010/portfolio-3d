@@ -71,7 +71,9 @@
     padding: 35px 0px;
   }
   .header ul {
-    column-gap: 80px;
+    /* 80px when the row held three items. A fourth (CERTS) at that gap pushed
+       the row wide enough to collide with the centred email address. */
+    column-gap: 52px;
     font-size: 16px;
   }
   .navbar-connect {

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RGBELoader } from "three-stdlib";
 import { gsap } from "gsap";
+import { prefersReducedMotion } from "../../../utils/reducedMotion";
 
 const setLighting = (scene: THREE.Scene) => {
   const directionalLight = new THREE.DirectionalLight(0xc7a9ff, 0);
@@ -34,8 +35,14 @@ const setLighting = (scene: THREE.Scene) => {
       pointLight.intensity = 0;
     }
   }
-  const duration = 2;
-  const ease = "power2.inOut";
+  /* Under reduced motion the lights arrive at the same values in one frame
+     instead of fading up over two seconds. Zeroing the durations rather than
+     skipping the tweens matters here: these are the only things that ever
+     raise environmentIntensity off 0 and the directional light off intensity
+     0, so not running them at all would leave the character in the dark. */
+  const reduced = prefersReducedMotion();
+  const duration = reduced ? 0 : 2;
+  const ease = reduced ? "none" : "power2.inOut";
   function turnOnLights() {
     gsap.to(scene, {
       environmentIntensity: 0.64,
@@ -50,8 +57,8 @@ const setLighting = (scene: THREE.Scene) => {
     gsap.to(".character-rim", {
       y: "55%",
       opacity: 1,
-      delay: 0.2,
-      duration: 2,
+      delay: reduced ? 0 : 0.2,
+      duration: duration,
     });
   }
 

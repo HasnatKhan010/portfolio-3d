@@ -56,9 +56,18 @@
 }
 
 .what-noTouch:hover,
-.what-content-active {
+.what-content-active,
+.what-content:focus-within {
   min-height: 67%;
   padding: 40px 50px;
+}
+
+/* The panels carry a tab stop so the hover-driven expansion above is reachable
+   without a pointer. Inset because the panels sit flush against each other and
+   an outward ring would be clipped by the neighbour. */
+.what-content:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: -4px;
 }
 
 .what-noTouch:hover~.what-content,
@@ -86,7 +95,10 @@
   letter-spacing: 1px;
   margin: 0px;
   font-size: 14px;
-  opacity: 0.3;
+  /* Was 0.3, which put this line at 2.30:1 against the page — the panel's
+     subtitle, and the least readable text on the site. 0.55 measures 5.2:1
+     and still sits clearly below the h3 above it. */
+  opacity: 0.55;
 }
 
 .what-content-in {
@@ -183,7 +195,8 @@
 }
 
 .what-noTouch:hover .what-arrow::before,
-.what-content-active .what-arrow::before {
+.what-content-active .what-arrow::before,
+.what-content:focus-within .what-arrow::before {
   transform: translate(-50%, -20%) rotate(-225deg);
 }
 
@@ -402,7 +415,13 @@
   .what-noTouch:hover h5,
   .what-content-active h5,
   .what-noTouch:hover .what-content-flex,
-  .what-content-active .what-content-flex {
+  .what-content-active .what-content-flex,
+  /* Below 900px the tool chips are opacity: 0 until the panel opens, and
+     :hover was the only thing that opened it — so on a narrow viewport the
+     entire skillset was pointer-only. :focus-within pairs with the tab stop
+     on .what-content (WhatIDo.tsx) to make it keyboard-reachable. */
+  .what-content:focus-within h5,
+  .what-content:focus-within .what-content-flex {
     opacity: 1;
   }
 
@@ -415,7 +434,8 @@
   }
 
   .what-noTouch:hover,
-  .what-content-active {
+  .what-content-active,
+  .what-content:focus-within {
     padding: 10px 30px;
   }
 
@@ -451,5 +471,33 @@
   .what-box h2 {
     font-size: 7rem;
     line-height: 6.8rem;
+  }
+}
+
+/* Reduced motion: the three animations in this file all start from a hidden
+   state and rely on `forwards` fill to arrive at a visible one, so the global
+   1ms collapse in index.css is not enough on its own — it still needs one
+   animation frame to be delivered, and a backgrounded tab or a browser that
+   refuses keyframes outright never delivers it. The end states are written out
+   here so the panels are readable even then. Values are copied from the 100%
+   frames above: whatFlicker and whatCorners end fully opaque, whatBorders ends
+   at 0.2 with both max-dimensions opened up. */
+@media (prefers-reduced-motion: reduce) {
+  .what-content-in {
+    opacity: 1;
+  }
+
+  .what-content::before,
+  .what-corner::before,
+  .what-content::after,
+  .what-corner::after {
+    opacity: 1;
+  }
+
+  .what-border1,
+  .what-border2 {
+    max-height: 100%;
+    max-width: 100%;
+    opacity: 0.2;
   }
 }
