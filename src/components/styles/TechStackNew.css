@@ -1,7 +1,7 @@
 .techstack-new {
   position: relative;
   width: 100%;
-  min-height: 100vh;
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,7 +43,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(5, 10, 20, 0.8);
   z-index: 1;
 }
 
@@ -55,7 +55,7 @@
   left: 0;
   width: 100%;
   height: 150px;
-  background: linear-gradient(to bottom, #0b080c 0%, transparent 100%);
+  background: linear-gradient(to bottom, var(--backgroundColor) 0%, transparent 100%);
   z-index: 2;
   pointer-events: none;
 }
@@ -68,230 +68,42 @@
   left: 0;
   width: 100%;
   height: 150px;
-  background: linear-gradient(to top, #0b080c 0%, transparent 100%);
+  background: linear-gradient(to top, var(--backgroundColor) 0%, transparent 100%);
   z-index: 2;
   pointer-events: none;
 }
 
-/* Content */
-.techstack-content {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
 
+.techstack-content { position: relative; width: min(88%, 1150px); z-index: 2; }
 .techstack-content h2 {
-  font-size: 70px;
+  margin: 0 0 50px;
   text-align: center;
-  font-weight: 400;
-  text-transform: uppercase;
-  margin-bottom: 50px;
-  background: linear-gradient(180deg, #ffffff 0%, #c2a4ff 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  font-size: clamp(36px, 4.8vw, 72px);
+  font-weight: 540;
+  letter-spacing: -.05em;
 }
-
-/* Pyramid Container */
-.techstack-pyramid {
+.techstack-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 30px 12px;
+  padding: 0;
+}
+.techstack-list li, .techstack-list a {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   align-items: center;
-  gap: 12px;
-}
-
-/* Each Row */
-.techstack-row {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-/* Tech Item */
-.techstack-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 55px;
-  height: 68px;
-  padding: 8px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: all 0.3s ease;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.techstack-item:hover {
-  transform: translateY(-6px) scale(1.08);
-  background: rgba(194, 164, 255, 0.1);
-  border-color: var(--accentColor);
-  box-shadow: 0 8px 30px rgba(194, 164, 255, 0.25);
-}
-
-.techstack-item img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  filter: grayscale(100%) contrast(1.2) brightness(1.5);
-  opacity: 0.85;
-  transition: filter 0.3s ease, opacity 0.3s ease;
-}
-
-.techstack-item:hover img {
-  filter: none;
-  opacity: 1;
-}
-
-.techstack-item span {
-  font-size: 9px;
-  color: rgba(255, 255, 255, 0.7);
-  margin-top: 5px;
+  min-height: 62px;
+  justify-content: end;
+  font-size: 14px;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 50px;
 }
-
-.techstack-item:hover span {
-  color: #fff;
+.techstack-list svg { font-size: 28px; color: var(--accentLight); }
+@media (max-width: 860px) {
+  .techstack-list { grid-template-columns: repeat(4, 1fr); }
 }
-
-/* Icon fallback — shown when the CDN has no icon for a slug. Sized to the
-   same 30px slot as the icons and scaled at the same breakpoints. The
-   selector is deliberately more specific than `.techstack-item span` so
-   the 9px label rule below never applies to it. */
-.techstack-item span.techstack-fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin-top: 0;
-  max-width: none;
-  border-radius: 7px;
-  background: rgba(194, 164, 255, 0.1);
-  border: 1px solid rgba(194, 164, 255, 0.28);
-  color: var(--accentColor);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  opacity: 0.85;
-  transition: opacity 0.3s ease;
-}
-
-.techstack-item:hover span.techstack-fallback {
-  opacity: 1;
-  color: #fff;
-}
-
-/* Responsive */
-@media screen and (max-width: 1200px) {
-  .techstack-content {
-    max-width: 900px;
-  }
-  
-  .techstack-item {
-    width: 50px;
-    height: 62px;
-  }
-  
-  .techstack-item img,
-  .techstack-item span.techstack-fallback {
-    width: 26px;
-    height: 26px;
-  }
-
-  .techstack-item span.techstack-fallback {
-    font-size: 10px;
-  }
-  
-  .techstack-item span {
-    font-size: 8px;
-  }
-}
-
-@media screen and (max-width: 900px) {
-  .techstack-content h2 {
-    font-size: 50px;
-    margin-bottom: 35px;
-  }
-  
-  .techstack-pyramid {
-    gap: 8px;
-  }
-  
-  .techstack-row {
-    gap: 8px;
-  }
-  
-  .techstack-item {
-    width: 45px;
-    height: 56px;
-    padding: 6px;
-  }
-  
-  .techstack-item img,
-  .techstack-item span.techstack-fallback {
-    width: 22px;
-    height: 22px;
-  }
-
-  .techstack-item span.techstack-fallback {
-    font-size: 9px;
-    border-radius: 6px;
-  }
-  
-  .techstack-item span {
-    font-size: 7px;
-    max-width: 42px;
-  }
-}
-
-@media screen and (max-width: 600px) {
-  .techstack-content h2 {
-    font-size: 36px;
-  }
-  
-  .techstack-pyramid {
-    gap: 6px;
-  }
-  
-  .techstack-row {
-    gap: 6px;
-  }
-  
-  .techstack-item {
-    width: 40px;
-    height: 50px;
-    padding: 5px;
-    border-radius: 8px;
-  }
-  
-  .techstack-item img,
-  .techstack-item span.techstack-fallback {
-    width: 20px;
-    height: 20px;
-  }
-
-  .techstack-item span.techstack-fallback {
-    font-size: 8px;
-    border-radius: 5px;
-  }
-  
-  .techstack-item span {
-    font-size: 6px;
-    max-width: 38px;
-    margin-top: 3px;
-  }
+@media (max-width: 540px) {
+  .techstack-list { grid-template-columns: repeat(3, 1fr); }
+  .techstack-list li, .techstack-list a { font-size: 12px; }
 }

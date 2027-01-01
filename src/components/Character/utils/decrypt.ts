@@ -12,9 +12,11 @@ async function generateAESKey(password: string): Promise<CryptoKey> {
 
 export const decryptFile = async (
   url: string,
-  password: string
+  password: string,
+  signal?: AbortSignal
 ): Promise<ArrayBuffer> => {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error("Model unavailable");
   const encryptedData = await response.arrayBuffer();
   const iv = new Uint8Array(encryptedData.slice(0, 16));
   const data = encryptedData.slice(16);

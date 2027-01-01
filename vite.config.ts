@@ -256,13 +256,15 @@ const htmlMeta = (): Plugin => ({
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  define: {
+    "import.meta.env.VITE_VERCEL_ANALYTICS": JSON.stringify(process.env.VERCEL === "1" ? "true" : "false"),
+  },
   plugins: [react(), htmlMeta(), crawlerFiles()],
   build: {
     rollupOptions: {
       output: {
         manualChunks: {
-          three: ["three", "three-stdlib"],
-          "react-three": ["@react-three/fiber", "@react-three/drei"],
+          three: ["three"],
           gsap: ["gsap"],
           vendor: ["react", "react-dom", "react-router-dom"],
         },
@@ -278,6 +280,6 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ["three", "gsap", "lenis"],
+    include: ["three", "gsap"],
   },
 });

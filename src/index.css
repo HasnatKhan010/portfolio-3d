@@ -1,4 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap");
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+}
 
 :root {
   font-family: "Geist", sans-serif;
@@ -15,10 +21,8 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
   --accentColor: #c2a4ff;
+  --accentLight: #e6c3ff;
   --backgroundColor: #0b080c;
   --vh: 100vh;
   --vh: 100svh;
@@ -33,32 +37,13 @@ h6 {
   font-family: "Geist", sans-serif;
 }
 
-body {
-  overflow: hidden;
+html {
+  scroll-padding-top: 76px;
 }
-
-/* Allow scrolling on mobile */
-@media only screen and (max-width: 768px) {
-  body {
-    overflow: auto !important;
-    height: auto !important;
-    min-height: 100vh !important;
-    touch-action: manipulation;
-  }
-
-  html {
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    touch-action: manipulation;
-  }
-
-  /* Ensure no fixed elements block scrolling */
-  .container-main {
-    position: static !important;
-    height: auto !important;
-  }
+:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: 5px;
 }
-
 a {
   color: inherit;
   text-decoration: inherit;
@@ -66,24 +51,6 @@ a {
 
 a:hover {
   color: var(--accentColor);
-}
-
-/* ---------------------------------------------------------------------------
-   Selectable text
-
-   :root sets `user-select: none` so dragging across the 3D scene or the
-   marquees doesn't paint a blue selection over the page. The side effect was
-   that nothing on the site could be copied — including the email address and
-   the certification credential IDs, which exist precisely so a reader can
-   paste them into a verification form. `data-selectable` opts an element back
-   in; mailto links and <code> are opted in unconditionally.
-   --------------------------------------------------------------------------- */
-[data-selectable],
-a[href^="mailto:"],
-code {
-  user-select: text;
-  -webkit-user-select: text;
-  -moz-user-select: text;
 }
 
 /* Available to assistive tech, absent from the layout. Used for the headings
@@ -102,27 +69,10 @@ code {
   border: 0;
 }
 
-main {
-  opacity: 1;
-  transition: 0.3s;
-}
-
-.main-active {
-  opacity: 0;
-  animation: fadeIn 1s 1;
-  animation-fill-mode: forwards;
-}
-
-@keyframes fadeIn {
-  100% {
-    opacity: 1;
-  }
-}
-
 body {
   margin: 0;
   height: auto;
-  background-color: #000;
+  background-color: var(--backgroundColor);
   flex-grow: 1;
   --cWidth: calc(100% - 30px);
   --cMaxWidth: 1920px;
@@ -131,139 +81,11 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-.main-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
+.main-body { overflow-x: clip; }
+
+@media (min-width: 768px) {
+  body { --cWidth: 90%; }
 }
-
-.container-main {
-  width: 100%;
-  margin: auto;
-  position: relative;
-}
-
-.container1 {
-  width: var(--cWidth);
-  height: var(--vh);
-  margin: auto;
-  position: relative;
-}
-
-.split-line {
-  overflow: hidden;
-}
-
-.split-h2 {
-  overflow: hidden;
-  display: flex;
-  white-space: nowrap;
-  flex-wrap: nowrap;
-}
-
-/* GSAP moves these by writing `transform`, and a CSS transform does not
-   apply to a non-replaced inline element — which a bare <span> is. Every
-   y/yPercent tween on a .split-char was therefore silently doing nothing,
-   including the one that was supposed to carry the outgoing role line out
-   of the clipping box above.
-
-   Scoped to .split-h2, i.e. the two role lines only. Those are uppercase
-   and `white-space: nowrap`, so taking their characters out of inline
-   layout cannot change where anything wraps. `white-space: pre` is needed
-   because the splitter emits each space as its own span, and leading or
-   trailing whitespace inside an inline-block collapses to nothing —
-   without it the words would run together. */
-.split-h2 .split-char {
-  display: inline-block;
-  white-space: pre;
-}
-
-.techstack {
-  width: 100%;
-  position: relative;
-  height: var(--vh);
-  min-height: 100vh;
-  margin: 0 auto;
-  margin-top: 0;
-  margin-bottom: 0;
-  padding-top: 150px;
-  padding-bottom: 150px;
-  background: linear-gradient(180deg, rgba(11, 8, 12, 0.95) 0%, rgba(11, 8, 12, 0.98) 100%);
-  background-color: var(--backgroundColor);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.techstack::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background:
-    radial-gradient(circle at 20% 50%, rgba(194, 164, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 50%, rgba(194, 164, 255, 0.08) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.techstack>* {
-  position: relative;
-  z-index: 1;
-}
-
-.techstack h2 {
-  font-size: 80px;
-  text-align: center;
-  position: absolute;
-  width: 100%;
-  top: 150px;
-  left: 0;
-  font-weight: 400;
-  text-transform: uppercase;
-  z-index: 3;
-  margin: 0;
-}
-
-@media screen and (min-width: 768px) {
-  body {
-    --cWidth: 94%;
-  }
-}
-
-@media screen and (max-width: 900px) {
-  .techstack h2 {
-    font-size: 40px;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Reduced motion
-
-   The GSAP timelines are handled in JavaScript (see src/utils/reducedMotion.ts
-   and its callers) because they write inline styles that no stylesheet can
-   reach. This block covers the other half: the thirteen CSS keyframe
-   animations across the loading screen, the landing circles, the career dot
-   and the What-I-Do panels.
-
-   Collapsing the durations rather than setting `animation: none` is the
-   important detail. Six of those thirteen use `forwards` fill and start from
-   `opacity: 0` — `.main-active` and `.what-content-in` among them — so
-   removing the animation would leave the page and the What-I-Do copy
-   permanently invisible. Running each one to completion in a millisecond
-   reaches exactly the end state its author wrote, without this file having to
-   know what that state is. `animation-iteration-count: 1` is what stops the
-   five infinite ones from looping forever at that new speed.
-
-   Transitions collapse too, so hover states still resolve — instantly rather
-   than over 0.3s. `scroll-behavior: auto` matters because Lenis is not
-   constructed in this mode (Navbar.tsx) and the nav falls back to real anchor
-   jumps, which must not be smooth-scrolled by the browser instead.
-   --------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -274,16 +96,5 @@ body {
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
-  }
-
-  /* Collapsing the duration still requires one animation frame to be
-     delivered before the fill takes effect, and there are ways to get no
-     frame at all: a background or occluded tab, aggressive throttling, or a
-     browser that honours reduced motion by refusing to run keyframes.
-     `main` carries the entire page, so it does not get to depend on that —
-     its end state is written out here directly. The What-I-Do overrides,
-     for the same reason, are in WhatIDo.css next to the rules they answer. */
-  .main-active {
-    opacity: 1;
   }
 }

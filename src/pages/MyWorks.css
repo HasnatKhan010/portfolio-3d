@@ -1,208 +1,70 @@
-.myworks-page {
-  min-height: 100vh;
-  background-color: var(--backgroundColor);
-  padding: 80px 40px;
-  box-sizing: border-box;
+.myworks-page header, .myworks-page header > a, .work-filters, .work-filters > div, .project-search, .dialog-controls {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
 }
-
-.myworks-header {
-  text-align: center;
-  margin-bottom: 60px;
+.myworks-page header, .work-filters { justify-content: space-between; margin-bottom: 55px; }
+.myworks-page .page-links { margin: 0; }
+.work-filters { margin: 34px 0 0; gap: 24px; }
+.work-filters button, .myworks-page .clear-projects, .project-search {
+  font-size: 15px;
+  border: 1px solid #ffffff40;
+  border-radius: 25px;
+  padding: 10px 17px;
+  max-width: 100%;
+  transition: background .25s, border-color .25s;
 }
-
-.back-button {
-  display: inline-block;
-  color: var(--accentColor);
-  text-decoration: none;
-  font-size: 16px;
-  margin-bottom: 30px;
-  transition: all 0.3s ease;
-  padding: 10px 20px;
-  border: 1px solid var(--accentColor);
-  border-radius: 30px;
-}
-
-.back-button:hover {
-  background: var(--accentColor);
-  color: #000;
-}
-
-.myworks-header h1 {
-  font-size: 70px;
-  font-weight: 500;
-  margin-bottom: 15px;
-  color: #fff;
-}
-
-.myworks-header h1 span {
-  color: var(--accentColor);
-}
-
-.myworks-header p {
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.6);
-  max-width: 640px;
-  margin: 0 auto;
-  line-height: 1.6;
-}
-
-.myworks-grid {
+.work-filters button:hover, .project-search:focus-within { border-color: var(--accentColor); }
+.work-filters button[aria-pressed=true] { background: var(--accentColor); color: var(--backgroundColor); }
+.project-search { flex-wrap: nowrap; }
+.project-search input { font: inherit; color: inherit; border: none; outline: none; width: 220px; min-width: 0; background: none; }
+.project-search input::placeholder { color: #c8cdd7; }
+.myworks-page > [role=status] { color: #acb5c6; margin: 24px 0; }
+.project-index { border-top: 1px solid #ffffff24; }
+.myworks-page .project-row {
+  width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 30px;
-  max-width: 1400px;
-  margin: 0 auto;
+  grid-template-columns: 1.3fr .85fr 1fr 38px;
+  align-items: center;
+  text-align: left;
+  gap: 18px;
+  padding: 24px 0;
+  border-bottom: 1px solid #ffffff24;
+  transition: background-color .25s, color .25s, padding .25s;
+  animation: project-arrive .36s backwards;
 }
-
-.myworks-card {
-  display: block;
+.project-row strong { font-size: clamp(20px, 2vw, 32px); font-weight: 510; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.project-row span { font-size: 15px; color: #b8c0cf; }
+.project-row svg { font-size: 24px; color: var(--accentColor); transition: transform .25s; }
+.myworks-page .project-row:is(:hover,:focus-visible) { background: #ffffff09; color: var(--accentColor); padding-inline: 16px; }
+.project-row:is(:hover,:focus-visible) svg { transform: rotate(45deg); }
+html:has(.project-dialog[open]) { overflow: hidden; }
+.project-dialog {
+  width: min(92vw, 1270px);
+  max-width: none;
+  max-height: 90svh;
+  overscroll-behavior: contain;
+  padding: 0;
   color: inherit;
-  text-decoration: none;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 15px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  position: relative;
+  background: #16121e;
+  border: 1px solid #ffffff30;
+  border-radius: 22px;
 }
-
-.myworks-card:hover {
-  transform: translateY(-10px);
-  border-color: var(--cardAccent, var(--accentColor));
-  box-shadow: 0 20px 40px rgba(194, 164, 255, 0.15);
-}
-
-.myworks-card-number {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  font-size: 14px;
-  color: var(--cardAccent, var(--accentColor));
-  font-weight: 600;
-  background: rgba(0, 0, 0, 0.5);
-  padding: 5px 12px;
-  border-radius: 20px;
-  z-index: 1;
-}
-
-.myworks-card-image {
-  width: 100%;
-  height: 220px;
-  overflow: hidden;
-}
-
-.myworks-card-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.myworks-card:hover .myworks-card-image img {
-  transform: scale(1.05);
-}
-
-.myworks-card-info {
-  padding: 25px;
-}
-
-.myworks-card-info h3 {
-  font-size: 20px;
-  font-weight: 500;
-  margin-bottom: 8px;
-  color: #fff;
-}
-
-.myworks-card-category {
-  font-size: 14px;
-  color: var(--cardAccent, var(--accentColor));
-  margin-bottom: 12px;
-}
-
-/* ── Metric block ──────────────────────────────────────────────────
-   The number, what it measures, and what it beat. The caveat lives
-   further down the card so the claim and its cost are never separated. */
-
-.myworks-metric {
-  border-left: 2px solid var(--cardAccent, var(--accentColor));
-  padding: 2px 0 2px 14px;
-  margin: 0 0 16px;
-}
-
-.myworks-metric-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.myworks-metric-value {
-  font-size: 26px;
-  font-weight: 500;
-  color: #fff;
-  letter-spacing: -0.5px;
-  line-height: 1.1;
-}
-
-.myworks-metric-label {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.myworks-metric-baseline {
-  font-size: 12.5px;
-  color: var(--cardAccent, var(--accentColor));
-  opacity: 0.85;
-  margin: 5px 0 0;
-  line-height: 1.5;
-}
-
-.myworks-card-description {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.75);
-  line-height: 1.6;
-  margin-bottom: 15px;
-}
-
-.myworks-card-caveat {
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.55);
-  line-height: 1.65;
-  margin: 0 0 15px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px dashed rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-}
-
-.myworks-card-caveat span {
-  display: block;
-  font-size: 10.5px;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  /* The word THE CAVEAT at 3.14:1 — the label on the thing this site
-     claims to care most about. 0.48 is 5.1:1. */
-  color: rgba(255, 255, 255, 0.48);
-  margin-bottom: 6px;
-}
-
-.myworks-card-tech {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
-  line-height: 1.5;
-}
-
-/* Responsive */
-@media only screen and (max-width: 768px) {
-  .myworks-page {
-    padding: 60px 20px;
-  }
-
-  .myworks-header h1 {
-    font-size: 45px;
-  }
-
-  .myworks-grid {
-    grid-template-columns: 1fr;
-  }
+.project-dialog:not(:has(.has-preview)) { width: min(92vw, 760px); }
+.project-dialog [role=status] { margin: 0; }
+.project-dialog[open] { animation: lab-arrive .32s ease; }
+.project-dialog::backdrop { background: #08050ed9; backdrop-filter: blur(9px); }
+.dialog-frame { padding: 0 clamp(20px, 4vw, 58px) 40px; }
+.dialog-controls { position: sticky; z-index: 3; top: 0; background: #16121e; flex-wrap: nowrap; padding: 14px 0; margin-bottom: 15px; border-bottom: 1px solid #ffffff25; }
+.dialog-controls span { font-size: 14px; color: #c4cdd9; margin-right: auto; }
+.dialog-controls button { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 50%; font-size: 21px; background: #ffffff0d; }
+.dialog-controls button:hover { color: var(--accentColor); }
+@media (max-width: 760px) {
+  .myworks-page .project-row { grid-template-columns: minmax(0,1fr) 30px; gap: 3px; padding: 21px 0; }
+  .project-row span { grid-column: 1; font-size: 13px; }
+  .project-row svg { grid-column: 2; grid-row: 1 / 3; }
+  .dialog-frame { padding: 0 14px 28px; }
+  .dialog-controls { gap: 5px; padding: 8px 0; }
+  .dialog-controls span { font-size: 12px; }
+  .project-dialog { width: 96vw; }
+  .work-filters > div { gap: 7px; }
+  .work-filters button { padding: 9px 13px; }
 }

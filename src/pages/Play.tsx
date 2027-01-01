@@ -133,53 +133,7 @@ const Play = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (game.turn() === 'b' && !game.isGameOver() && engineRef.current) {
-      setEngineThinking(true);
-      engineRef.current.setPosition(game.fen());
-      engineRef.current.getBestMove((move) => {
-        const from = move.substring(0, 2) as Square;
-        const to = move.substring(2, 4) as Square;
-        makeMove(from, to);
-        setEngineThinking(false);
-      }, config.play.searchDepth);
-    }
-  }, [game]);
-
-  const getPieceAt = (square: Square): { type: PieceSymbol; color: Color } | null => {
-    return game.get(square) || null;
-  };
-
-  const handleSquareClick = (square: Square) => {
-    if (engineThinking || game.turn() !== 'w') return;
-    const piece = getPieceAt(square);
-
-    // If a piece is already selected
-    if (selectedSquare) {
-      // Try to make a move
-      if (possibleMoves.includes(square)) {
-        makeMove(selectedSquare, square);
-      } else if (piece && piece.color === game.turn()) {
-        // Select a different piece of the same color
-        setSelectedSquare(square);
-        const moves = game.moves({ square, verbose: true });
-        setPossibleMoves(moves.map(m => m.to as Square));
-      } else {
-        // Deselect
-        setSelectedSquare(null);
-        setPossibleMoves([]);
-      }
-    } else {
-      // Select a piece if it's the current player's turn
-      if (piece && piece.color === game.turn()) {
-        setSelectedSquare(square);
-        const moves = game.moves({ square, verbose: true });
-        setPossibleMoves(moves.map(m => m.to as Square));
-      }
-    }
-  };
-
-  const makeMove = (from: Square, to: Square) => {
+  const makeMove = useCallback((from: Square, to: Square) => {
     try {
       const gameCopy = new Chess(game.fen());
       const move = gameCopy.move({ from, to, promotion: 'q' }); // Auto-promote to queen
@@ -211,6 +165,52 @@ const Play = () => {
     } catch {
       setSelectedSquare(null);
       setPossibleMoves([]);
+    }
+  }, [game]);
+
+  useEffect(() => {
+    if (game.turn() === 'b' && !game.isGameOver() && engineRef.current) {
+      setEngineThinking(true);
+      engineRef.current.setPosition(game.fen());
+      engineRef.current.getBestMove((move) => {
+        const from = move.substring(0, 2) as Square;
+        const to = move.substring(2, 4) as Square;
+        makeMove(from, to);
+        setEngineThinking(false);
+      }, config.play.searchDepth);
+    }
+  }, [game, makeMove]);
+
+  const getPieceAt = (square: Square): { type: PieceSymbol; color: Color } | null => {
+    return game.get(square) || null;
+  };
+
+  const handleSquareClick = (square: Square) => {
+    if (engineThinking || game.turn() !== 'w') return;
+    const piece = getPieceAt(square);
+
+    // If a piece is already selected
+    if (selectedSquare) {
+      // Try to make a move
+      if (possibleMoves.includes(square)) {
+        makeMove(selectedSquare, square);
+      } else if (piece && piece.color === game.turn()) {
+        // Select a different piece of the same color
+        setSelectedSquare(square);
+        const moves = game.moves({ square, verbose: true });
+        setPossibleMoves(moves.map(m => m.to as Square));
+      } else {
+        // Deselect
+        setSelectedSquare(null);
+        setPossibleMoves([]);
+      }
+    } else {
+      // Select a piece if it's the current player's turn
+      if (piece && piece.color === game.turn()) {
+        setSelectedSquare(square);
+        const moves = game.moves({ square, verbose: true });
+        setPossibleMoves(moves.map(m => m.to as Square));
+      }
     }
   };
 

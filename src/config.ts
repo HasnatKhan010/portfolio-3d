@@ -1,31 +1,5 @@
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  SITE CONTENT — EDIT THIS FILE, NOTHING ELSE.
- * ═══════════════════════════════════════════════════════════════════════
- *
- *  Every section reads from here: the landing, About, What I Do, Career,
- *  Work, the Tech Stack pyramid, Contact and the /myworks page.
- *
- *  HOW METRICS WORK — read this, it's the whole idea
- *  ────────────────────────────────────────────────
- *  A `metric` is not a bragging number. It carries `baseline` (what it
- *  beat) and `caveat` (what it cost, or what it doesn't prove). The
- *  project cards render the value; /myworks renders the caveat underneath.
- *  Don't add a metric you can't caveat.
- * ═══════════════════════════════════════════════════════════════════════
- */
-
-/** Drives the project card accent colour. Mirrors the domains used on
- *  hasnat's main site so the two portfolios stay visually consistent. */
-export type Accent = "ml" | "systems" | "security" | "web" | "practice";
-
-export const accentColors: Record<Accent, string> = {
-  ml: "#35d6c0",
-  systems: "#f0a03c",
-  security: "#8b7bd8",
-  web: "#5fbf6a",
-  practice: "#9aa3a8",
-};
+/** The filter groups projects by discipline. */
+export type Accent = "ml" | "systems" | "security" | "web";
 
 export interface Metric {
   /** The number itself. */
@@ -42,13 +16,12 @@ export interface Project {
   id: number;
   title: string;
   category: string;
-  /** Comma-separated — the template renders it as one line. */
   technologies: string;
   description: string;
-  /** Optional screenshot. Leave undefined and a generated SVG card is
-   *  rendered instead, so a card is never a broken image. */
   image?: string;
-  /** Primary link. Internal routes start with "/". */
+  preview?: "camera" | "forecast" | "brief" | "design";
+  demo?: string;
+  /** Public GitHub repository. */
   link: string;
   accent: Accent;
   metric?: Metric;
@@ -96,24 +69,11 @@ export const config = {
     name: "Hasnat",
     fullName: "Hasnat Khan",
     initials: "HK",
-    title: "AI / ML Engineer",
-    /** Shown in the loading marquee. */
+    title: "Machine Learning Engineer",
     disciplines: ["Retrieval", "MLOps", "Applied ML"],
-    /** The landing cycles each pair. Keep every line SHORT — they are set
-     *  at up to 75px with `white-space: nowrap` and will overflow. */
-    article: "An",
-    rolesPrimary: ["AI / ML Engineer", "Applied ML Engineer"],
-    rolesSecondary: ["Retrieval & MLOps", "Maths to monitor"],
-    /** Doubles as the meta description, so it has to make the claim and
-     *  cite it inside ~180 characters. */
     description:
-      "I build retrieval systems and the pipelines that keep them alive — including one that answers Roman-Urdu questions from Urdu-script documents at 2.3× the baseline, on no GPU.",
+      "I build search tools that cite their sources, turn photos into 3D models and predict when machines need maintenance.",
     resumeUrl: "/HasnatKhan_CV.pdf",
-    /** Portrait shown at the close of the page, in the Contact section.
-     *  Deliberately the black-and-white frame: the page is #0b080c with a
-     *  violet accent, and a warm-lit or blue-sky photograph fights it. If the
-     *  file is missing the Contact section renders without it rather than
-     *  showing a broken image. */
     photo: "/images/hasnat.png",
     photoAlt: "Hasnat Khan",
   },
@@ -133,16 +93,16 @@ export const config = {
   /* ───────────────────────────  ABOUT  ─────────────────────────── */
 
   about: {
-    title: "About Me",
+    title: "About me",
     /** Set in very large type — one paragraph is the design, not a limit
      *  to work around. Keep it under ~60 words. */
     description:
-      "I build retrieval systems and the pipelines that keep them alive. I came at this from underneath — x86 assembly, C, manual system calls, then classifiers in raw NumPy before trusting a framework — which is why I can tell a bad gradient from a container that won't start. Every number on this site carries what it cost, or what it doesn't prove.",
+      "I like working on the parts of a problem that a single accuracy score can hide. Did the search engine find the latest revision? Does the 3D model hold up from a new angle? Is a small model fast enough to change which one we ship? Those questions shape how I build and test software.",
     facts: [
-      { value: "3", label: "roles — two internships and a national programme" },
-      { value: "14", label: "certifications, all independently verifiable" },
-      { value: "23", label: "public repositories" },
-      { value: "10M", label: "rows handled by DataPrep, written in Rust" },
+      { value: "2", label: "machine learning internships" },
+      { value: "10M", label: "rows processed with a Rust data cleaner" },
+      { value: "6", label: "models compared for predictive maintenance" },
+      { value: "867", label: "price series in one forecasting pipeline" },
     ],
   },
 
@@ -155,7 +115,7 @@ export const config = {
       position: "AI / ML Intern",
       company: "ITSimplera Solutions",
       period: "Jun 2026 - Aug 2026",
-      year: "NOW",
+      year: "2026",
       location: "Remote",
       kind: "work",
       description:
@@ -200,7 +160,7 @@ export const config = {
       technologies: ["Rust", "FastAPI", "MariaDB", "Python", "JavaScript", "Koha"],
       link: {
         label: "Koha OPAC plugin",
-        url: "https://github.com/justatech-sleepy/koha-opac-ai-plugin",
+        url: "https://github.com/HasnatKhan010/koha-plugin-opac-ai-assistant",
       },
     },
     {
@@ -230,7 +190,7 @@ export const config = {
       location: "Islamabad, Pakistan",
       kind: "education",
       description:
-        "Final stretch of a BS in Computer Science, currently in the 6th semester, studied alongside full-time work.",
+        "Studying computer science with a focus on machine learning, databases and systems programming.",
       responsibilities: [
         "AI and data — Artificial Intelligence, Machine Learning, Database Systems, Advanced Database Management.",
         "Core computer science — Programming Fundamentals, Object-Oriented Programming, Data Structures, Design & Analysis of Algorithms, Software Engineering, Web Technologies.",
@@ -407,91 +367,179 @@ export const config = {
   ] as Certification[],
 
   /* ───────────────────────────  WORK  ─────────────────────────── */
-  /** Ordered strongest-first. The landing scroller shows the first five;
-   *  /myworks shows all of them. */
-
+  /** Projects with a live preview also appear on the homepage. */
   projects: [
     {
-      id: 1,
-      title: "Raabta",
-      category: "Retrieval / NLP",
-      technologies: "Python, FastAPI, React, sentence-transformers, BM25, RRF",
-      description:
-        "A retrieval system for a problem most search engines fail at: someone types a question in Roman Urdu, but the documents that answer it are written in Urdu script. Raabta reformulates each question into several script-aware views, retrieves with both keyword and dense search, fuses the rankings, reranks, and returns the passage that answers it — or abstains when the evidence isn't there.",
-      link: "https://github.com/HasnatKhan010/raabta",
+      id: 16,
+      title: "VeriView3D",
+      category: "Computer vision",
+      technologies: "Python, Three.js, Gaussian splatting",
+      description: "I built a tool for reconstructing objects from four or five photos. The studio lets you inspect the shape from a new angle and spot gaps in the scan.",
+      link: "https://github.com/HasnatKhan010/veriview3d",
+      demo: "https://hasnatkhan010.github.io/veriview3d/",
+      preview: "camera",
+      image: "/images/work/veriview.webp",
       accent: "ml",
       metric: {
-        value: "0.144",
-        label: "MRR@10",
-        baseline: "0.062 — direct dense retrieval",
-        caveat:
-          "2.3× the baseline on 120 development questions. The 60-question test split is locked and unused, and native-speaker review is pending, so treat this as provisional rather than a published result.",
+        value: "4–5",
+        label: "Views of a stationary object",
+        caveat: "The browser simulates depth. Reconstructing an object from your own photos requires the GPU notebook.",
       },
     },
     {
-      id: 2,
-      title: "ITSimplera Internship",
-      category: "Applied ML",
-      technologies: "PyTorch, Hugging Face, scikit-learn, spaCy, Streamlit, FastAPI",
-      description:
-        "Eight weeks of applied ML shipped as six self-contained projects. Each has its own README, notebooks, figures and a running app — the whole arc from exploratory analysis on retail invoices to fine-tuning DistilBERT and benchmarking it honestly against three cheaper baselines.",
-      link: "https://github.com/HasnatKhan010/ITSimplera_Institute_AI-ML_internship",
+      id: 17,
+      title: "Bhao",
+      category: "Forecasting",
+      technologies: "Python, LightGBM, time series",
+      description: "I compared five forecasting methods across 867 weekly price series. Carrying forward the last price beat the more complex models on this dataset.",
+      link: "https://github.com/HasnatKhan010/bhao",
+      preview: "forecast",
+      image: "/images/work/bhao.webp",
       accent: "ml",
       metric: {
-        value: "98.33%",
-        label: "Test accuracy, BBC News",
-        baseline: "96.42% — TF-IDF + logistic regression",
-        caveat:
-          "0.9830 macro-F1 on 419 held-out articles. Fine-tuning buys +2.0 macro-F1 for 1,700× the training time and a 268 MB artefact instead of 12 MB. On a latency budget the honest recommendation is the linear model.",
+        value: "867",
+        label: "Price series across 17 cities and 51 goods",
+        caveat: "Across five backtest folds, using last week’s price gave a lower mean absolute error than LightGBM (Rs 10.74 versus Rs 20.62).",
       },
+    },
+    {
+      id: 18,
+      title: "BriefShelf",
+      category: "Document search",
+      technologies: "Python, SQLite, MiniLM, JavaScript",
+      description: "When a deadline changes, an old brief can still rank first. BriefShelf tracks revisions and links every decision to the exact passage that supports it.",
+      link: "https://github.com/HasnatKhan010/briefshelf-search",
+      demo: "https://hasnatkhan010.github.io/briefshelf-search/",
+      preview: "brief",
+      image: "/images/work/briefshelf.webp",
+      accent: "web",
+      metric: {
+        value: "40",
+        label: "Text or Markdown files per import",
+        caveat: "The public demo resets on reload. Its keyword suggestions need human review.",
+      },
+    },
+    {
+      id: 19,
+      title: "Design Pick",
+      category: "Preference learning",
+      technologies: "Python, Pillow, NumPy",
+      description: "Compare two covers at a time to build a shortlist for a design brief. Then see how your picks compare with an independent review.",
+      link: "https://github.com/HasnatKhan010/design-pick-ranker",
+      demo: "https://hasnatkhan010.github.io/design-pick-ranker/",
+      preview: "design",
+      image: "/images/work/designpick.webp",
+      accent: "ml",
+      metric: {
+        value: "2",
+        label: "Designs per comparison",
+        caveat: "The demo keeps choices in the current tab. Reloading clears the session.",
+      },
+    },
+    {
+      id: 1,
+      title: "Raabta",
+      category: "Retrieval and NLP",
+      technologies: "Python, FastAPI, React, BM25, dense retrieval",
+      description: "Ask a question in Roman Urdu and find the answer in Urdu script. Raabta combines keyword, title and semantic search, then ranks passages and cites the evidence.",
+      link: "https://github.com/HasnatKhan010/raabta",
+      demo: "https://hasnatkhan010.github.io/raabta/",
+      accent: "ml",
+      metric: {
+        value: "4,000",
+        label: "Urdu Wikipedia articles",
+        caveat: "Coverage depends on the collection. Raabta can decline to answer when the passages offer too little support.",
+      },
+    },
+    {
+      id: 4,
+      title: "Sadi for Koha",
+      category: "Library search",
+      technologies: "Koha, JavaScript, Perl",
+      description: "Help readers find books in their library catalogue and let staff compare reading lists against local holdings. The plugin runs inside Koha and exports results as CSV.",
+      link: "https://github.com/HasnatKhan010/koha-plugin-opac-ai-assistant",
+      accent: "web",
+      metric: {
+        value: "7",
+        label: "Sample file formats tested",
+        caveat: "Local checks used Koha 26.05.02 with Zebra. Chat needs the library’s own provider key.",
+      },
+    },
+    {
+      id: 20,
+      title: "DataPrep Studio",
+      category: "Desktop tools",
+      technologies: "Rust, CSV, Excel, JSON, MARC",
+      description: "Clean spreadsheets and library records locally on Windows. Preserving values as text keeps leading zeros in IDs and prevents long account numbers from changing.",
+      link: "https://github.com/HasnatKhan010/dataprep-studio",
+      accent: "systems",
     },
     {
       id: 3,
       title: "Prognostix",
       category: "MLOps",
       technologies: "PyTorch, FastAPI, Docker, pytest",
-      description:
-        "A predictive-maintenance platform that estimates the remaining useful life of industrial equipment from sensor telemetry, built on NASA's CMAPSS turbofan degradation data. The reason it's here isn't the model — it's everything around it: a feature pipeline, an inference API, drift monitoring, and a Compose stack that brings the whole thing up in one command.",
+      description: "Estimate how long a turbofan engine can keep running from its sensor readings. An API and dashboard surface predictions, flag drift and support retraining.",
       link: "https://github.com/HasnatKhan010/prognostix-ml",
       accent: "ml",
       metric: {
-        value: "5",
-        label: "Lifecycle stages, one repo",
-        caveat:
-          "Ingest, train, evaluate, serve, monitor — with a drift check and alerting. Model performance numbers aren't published yet; that's the next thing this repo needs.",
+        value: "6",
+        label: "Models for remaining useful life",
+        caveat: "The project uses NASA’s simulated C-MAPSS engine data. Field performance needs separate evaluation.",
       },
     },
     {
-      id: 4,
-      title: "Koha OPAC AI Assistant",
-      category: "AI / Full-Stack",
-      technologies: "FastAPI, MariaDB, Vanilla JavaScript, Python",
-      description:
-        "A conversational search assistant that installs into the Koha library system and replaces its traditional search forms. Patrons type what they actually want — 'books by Eric Matthes', 'anything about history', 'Pyton books' with the typo — and get back covers, availability, branch and call number. Built during my internship at COMSATS University Islamabad.",
-      link: "https://github.com/justatech-sleepy/koha-opac-ai-plugin",
-      accent: "web",
-      metric: {
-        value: "14",
-        label: "Query intents handled",
-        caveat:
-          "Title, author, ISBN, publisher, barcode, call number, branch, language, year, subject, recommendation, compound filters and general full-text, plus fuzzy fallback. Intent detection is regex and keyword based, not a learned classifier.",
-      },
-    },
-    {
-      id: 5,
-      title: "Attention Lab",
-      category: "Deep Learning",
-      technologies: "PyTorch, Python, Jupyter",
-      description:
-        "A working repository for understanding attention rather than calling it. Each mechanism goes through the same seven steps — intuition, mathematics, implementation from tensor primitives, verification against a reference, experimentation, then a look at how a real framework does it faster. The roadmap runs from dot-product similarity to the components in current LLMs: RoPE, RMSNorm, SwiGLU, multi-query and grouped-query attention.",
-      link: "https://github.com/HasnatKhan010/Attention-Lab",
+      id: 2,
+      title: "ITSimplera ML projects",
+      category: "Applied machine learning",
+      technologies: "PyTorch, Hugging Face, scikit-learn, spaCy, Streamlit, FastAPI",
+      description: "Six internship projects spanning retail data analysis, energy forecasting, clustering and news classification. I compared fine-tuned DistilBERT with three cheaper alternatives.",
+      link: "https://github.com/HasnatKhan010/ITSimplera_Institute_AI-ML_internship",
       accent: "ml",
       metric: {
-        value: "7",
-        label: "Steps per mechanism",
-        caveat:
-          "Understand, derive, implement, test, visualise, optimise, reproduce. This is a learning repository in progress, not a finished library — the later stages of the roadmap aren't built yet.",
+        value: "98.33%",
+        label: "Accuracy on 419 held-out BBC articles",
+        baseline: "96.42% with TF-IDF and logistic regression",
+        caveat: "Fine-tuning took roughly 1,700 times as long as training the linear model.",
       },
+    },
+    {
+      id: 21,
+      title: "InferRoute",
+      category: "Inference infrastructure",
+      technologies: "Go, HTTP, OpenAI-compatible API",
+      description: "A local gateway for testing model discovery, chat request validation and structured API errors. The current build uses a static catalogue. Live provider routing is still on the roadmap.",
+      link: "https://github.com/HasnatKhan010/inferroute-oss",
+      accent: "systems",
+    },
+    {
+      id: 22,
+      title: "Tradeoff Lab",
+      category: "Preference learning",
+      technologies: "Python, scikit-learn",
+      description: "Predict a choice between two options before you answer, then inspect the factors behind it. You decide which choices the next forecast should learn from.",
+      link: "https://github.com/HasnatKhan010/tradeoff-lab",
+      demo: "https://hasnatkhan010.github.io/tradeoff-lab/",
+      accent: "ml",
+    },
+    {
+      id: 23,
+      title: "DeskFlow",
+      category: "Support software",
+      technologies: "Next.js, TypeScript, Express, SQLite",
+      description: "A support desk for multiple organisations. Staff can follow ticket changes as they happen through server-sent events.",
+      link: "https://github.com/HasnatKhan010/deskflow-web",
+      accent: "web",
+    },
+    {
+      id: 24,
+      title: "Study Buddy",
+      category: "Productivity",
+      technologies: "Flutter, Dart",
+      description: "Plan assignments, save notes and set a daily goal. A focus timer and session history help students see where their study time goes.",
+      link: "https://github.com/HasnatKhan010/study-buddy",
+      demo: "https://hasnatkhan010.github.io/study-buddy/",
+      accent: "web",
     },
     {
       id: 6,
@@ -499,14 +547,14 @@ export const config = {
       category: "ML From Scratch",
       technologies: "NumPy, Pandas, Jupyter",
       description:
-        "A diabetes risk predictor on the CDC Health Indicators dataset where every model is implemented by hand: decision tree, naive Bayes, KNN and a feed-forward network, all in NumPy. Written this way on purpose — the point was to own the gradient maths and the splitting criteria rather than call .fit() on them.",
+        "I implemented a decision tree, naive Bayes, nearest neighbours and a neural network in NumPy, then tested them on the CDC Diabetes Health Indicators dataset.",
       link: "https://github.com/HasnatKhan010/Manual-classification-project-on-the-CDC-Diabetes-Health-Indicators-dataset",
       accent: "ml",
       metric: {
         value: "4",
         label: "Models, zero ML libraries",
         caveat:
-          "90%+ accuracy on the CDC cohort. The point is the derivation, not the score — scikit-learn would beat it in three lines, which is exactly why writing it by hand was worth doing once.",
+          "This exercise covers entropy, class probabilities, distance metrics and backpropagation. It has no clinical validation.",
       },
     },
     {
@@ -515,14 +563,14 @@ export const config = {
       category: "Data Pipeline / ML",
       technologies: "Python, scikit-learn, BeautifulSoup, CustomTkinter",
       description:
-        "An end-to-end pipeline that scrapes live property listings from Zameen.com, cleans the very messy real-world result, and predicts house prices in Islamabad. Wrapped in a desktop app so someone non-technical can actually use it.",
+        "A desktop tool that estimates asking prices from property listings. It collects data from Zameen.com and converts different area measurements into a common unit.",
       link: "https://github.com/HasnatKhan010/HousePricePredictor-Pk",
       accent: "ml",
       metric: {
         value: "End-to-end",
         label: "Scrape → model → GUI",
         caveat:
-          "Trained on listing asking prices, not sale prices, so it predicts what sellers ask rather than what property fetches. Handles the local market's inconsistent units — marla, kanal, square feet.",
+          "The model learns from advertised prices. Final sale prices can differ. The pipeline handles marla, kanal and square feet.",
       },
     },
     {
@@ -531,14 +579,14 @@ export const config = {
       category: "Security / Cryptography",
       technologies: "Python, RSA, AES-256, Diffie–Hellman, Proof of Work",
       description:
-        "A banking platform where every transaction is signed and chained. Implements RSA, AES-256, Diffie–Hellman key exchange, digital signatures, PKI certificates and hybrid encryption on top of a proof-of-work chain, so edits to transaction history are detectable rather than silent.",
+        "A banking simulation that signs each transaction and links it to the previous record. The project explores how a change to one entry affects verification of the transaction history.",
       link: "https://github.com/HasnatKhan010/AegisChain-Banking-System",
       accent: "security",
       metric: {
         value: "6",
         label: "Crypto primitives implemented",
         caveat:
-          "Implemented from the specifications for learning. Never deploy hand-rolled cryptography — this exists to prove I understand what the audited libraries are doing, not to replace them.",
+          "A learning exercise in cryptography. The implementation has no independent security audit and is unsuitable for real transactions.",
       },
     },
     {
@@ -547,14 +595,14 @@ export const config = {
       category: "Generative AI",
       technologies: "Python, Streamlit, LLMs",
       description:
-        "A growing set of Streamlit apps that wrap generative models into things a non-technical person can open and use — each one a small tool that does a single job end to end.",
+        "A collection of Streamlit interfaces for generative models. Each app gives users a single task they can complete without writing code.",
       link: "https://github.com/HasnatKhan010/genai-streamlit-suite",
       accent: "ml",
       metric: {
         value: "Streamlit",
         label: "One app per task",
         caveat:
-          "The easiest thing here to put in front of a stranger, and the most obvious gap in this portfolio until it's deployed.",
+          "Each app runs separately and depends on the selected model provider.",
       },
     },
     {
@@ -563,14 +611,14 @@ export const config = {
       category: "Systems / C",
       technologies: "C, Systems programming, Python",
       description:
-        "A virtual file system in C with manually implemented POSIX-style system calls, its own memory management, and a working shell on top. This is the project that taught me what the abstractions above it are hiding.",
+        "I built a shell and a virtual file system in C to follow a command from the terminal through a POSIX-style system call to memory allocation.",
       link: "https://github.com/HasnatKhan010/Virtual-File-System-With-the-manual-System-calls-with-memory-with-basic-shell-implementation",
       accent: "systems",
       metric: {
         value: "Manual",
         label: "Syscalls and allocator",
         caveat:
-          "Educational build — a real file system needs journalling, concurrency control and crash consistency, none of which this has.",
+          "The implementation covers single-user operations. Journalling, concurrency control and crash recovery are outside its scope.",
       },
     },
     {
@@ -579,14 +627,14 @@ export const config = {
       category: "Full-Stack",
       technologies: "React 18, Node.js, MongoDB, Docker, Tailwind",
       description:
-        "A hospital management system and patient portal on the MERN stack, containerised with Docker. Role-separated: staff manage records and scheduling, patients see only their own care. Started life as MediLink and was rebuilt into this — same problem, second attempt.",
+        "Staff can schedule appointments and manage records through a hospital dashboard. A separate patient portal uses the same API to retrieve individual care information.",
       link: "https://github.com/HasnatKhan010/NovaCare-Hospital-System",
       accent: "web",
       metric: {
         value: "2",
         label: "Roles over one API",
         caveat:
-          "Role separation is enforced in the API layer. It hasn't had a security review, so treat the access control as coursework-grade.",
+          "The API checks permissions for each role. This prototype has not undergone a security review.",
       },
     },
     {
@@ -595,14 +643,14 @@ export const config = {
       category: "Algorithms / C++",
       technologies: "C++, Graphs, AVL trees, Dijkstra",
       description:
-        "A C++ management system built directly on the data structures that make it work: graphs for the delivery network with Dijkstra for shortest-path routing, AVL and BST trees for indexed lookups, and linked lists for order queues.",
+        "I modelled delivery routes as a graph and used Dijkstra’s algorithm to find the shortest path. Search trees index records and linked lists track the order queue.",
       link: "https://github.com/HasnatKhan010/Hotel-and-Delivery-Management-System-Using-Data-Structures",
       accent: "systems",
       metric: {
         value: "O(E log V)",
         label: "Route solving",
         caveat:
-          "Dijkstra on a static graph across 50+ nodes. Real delivery routing needs live traffic and time windows, which turns it into a different problem entirely.",
+          "The graph contains more than 50 nodes. Routes assume fixed travel times and exclude delivery windows.",
       },
     },
     {
@@ -611,14 +659,14 @@ export const config = {
       category: "Deep Learning",
       technologies: "TensorFlow, NLP, Jupyter",
       description:
-        "LSTM and GRU worked through from the mathematical foundations to TensorFlow implementations, then applied to real NLP tasks. Derive it, build it, then use it.",
+        "These notebooks show how recurrent networks retain information across a sequence. I derived the update equations by hand and implemented the models in TensorFlow.",
       link: "https://github.com/HasnatKhan010/Sequence-Models-RNN-LSTM-GRU",
       accent: "ml",
       metric: {
         value: "3",
         label: "Architectures, gate by gate",
         caveat:
-          "RNN, LSTM and GRU each derived by hand before any framework code, then rebuilt in TensorFlow and applied to NLP tasks. A study repository — no benchmark numbers are published, so there is nothing here to hold against a baseline.",
+          "The notebooks cover RNN, LSTM and GRU architectures. They focus on how each model works and include no benchmark comparisons.",
       },
     },
     {
@@ -627,14 +675,14 @@ export const config = {
       category: "x86 Assembly",
       technologies: "x86 Assembly, MASM",
       description:
-        "A run-length encoding compression engine written entirely in MASM 32-bit x86 assembly, with byte-for-byte round-trip verification and per-session compression analytics. The lowest level anything here goes.",
+        "A 32-bit assembly program compresses repeated bytes, reports the size change and checks that decoding restores every byte of the input.",
       link: "https://github.com/HasnatKhan010/-RLE-Compression-Engine-x86.",
       accent: "systems",
       metric: {
         value: "Lossless",
         label: "Verified round-trip",
         caveat:
-          "RLE only compresses runs — on text or already-compressed data it can produce output larger than the input. It's the right algorithm for the exercise, not for general use.",
+          "Run-length encoding works best with repeated values. It can increase file size when runs are short.",
       },
     },
     {
@@ -643,14 +691,14 @@ export const config = {
       category: "Full-Stack",
       technologies: "React, FastAPI, Python, REST",
       description:
-        "A full-stack weather dashboard: a FastAPI backend serving current conditions and a five-day forecast for any city, with a React frontend rendering it. A clean split between the data layer and the interface.",
+        "Search for a city to see current conditions and a five-day outlook. A FastAPI service supplies the forecast data to a React dashboard.",
       link: "https://github.com/HasnatKhan010/SkyCaster-Dashboard",
       accent: "web",
       metric: {
         value: "5-day",
         label: "Forecast horizon",
         caveat:
-          "Forecast accuracy is the upstream provider's; this project owns the pipeline and the interface.",
+          "An external weather provider supplies the forecasts. The project handles retrieval and presentation.",
       },
     },
   ] as Project[],
@@ -679,47 +727,20 @@ export const config = {
         url: "https://www.linkedin.com/in/hasnat-khan-8706222b4",
         rail: true,
       },
-      {
-        icon: "instagram",
-        label: "Instagram",
-        handle: "@hasnat_._khan",
-        url: "https://www.instagram.com/hasnat_._khan",
-        rail: true,
-      },
-      {
-        icon: "reddit",
-        label: "Reddit",
-        handle: "u/Just_Willingness_591",
-        url: "https://www.reddit.com/user/Just_Willingness_591/",
-        rail: true,
-      },
-      {
-        // No url: Discord profile links need a numeric user ID, not a
-        // username, so there is nothing honest to link to.
-        icon: "discord",
-        label: "Discord",
-        handle: "hasnatkhan0850",
-        rail: false,
-      },
     ],
-    /** Second account — the Koha plugin lives here. */
-    githubAlt: "https://github.com/justatech-sleepy",
     availability: {
       status: "Open to roles",
       detail:
-        "Available immediately — remote, hybrid or on-site, and open to relocating. Internships, part-time, contract or graduate positions.",
+        "Available for remote work worldwide and open to relocation.",
     },
   },
 
   /* ───────────────────────  WHAT I DO  ─────────────────────── */
-  /** Exactly two panels — WhatIDo.tsx hardcodes two border treatments. */
-
   skills: {
     engineering: {
-      title: "AI / ML ENGINEER",
-      description: "Retrieval, training, and honest evaluation",
+      title: "Search and machine learning",
       details:
-        "Fine-tuning transformers, building hybrid retrieval that survives noisy input, and reporting every result against the baseline it beat and the cost it paid. I derive the maths before I import the framework — attention, backpropagation and topic-coherence metrics written from their definitions.",
+        "I combine keyword and semantic search to find passages across scripts. For classification, I test a simple model alongside a fine-tuned transformer and compare accuracy, training time and size.",
       tools: [
         "PyTorch",
         "Hugging Face Transformers",
@@ -736,10 +757,9 @@ export const config = {
       ],
     },
     shipping: {
-      title: "MLOPS & SYSTEMS",
-      description: "Getting models out of the notebook",
+      title: "MLOps and systems",
       details:
-        "Dockerised training and inference, FastAPI services, drift monitoring that triggers a retrain, and CI that runs the tests on every push. Underneath it: C, Rust and x86 assembly — a virtual file system with its own syscalls, and a data cleaner that holds ten million rows Python couldn't.",
+        "I turn experiments into APIs and dashboards. I use Docker for repeatable deployments, track prediction drift and build data tools in Rust when memory is tight.",
       tools: [
         "Docker & Compose",
         "FastAPI",
@@ -758,74 +778,14 @@ export const config = {
   },
 
   /* ─────────────────────────  TECH STACK  ───────────────────────── */
-  /**
-   * Rendered as an inverted pyramid, so the row lengths matter:
-   * 12 → 10 → 8 → 6 → 4 → 2. Keep those counts if you edit.
-   *
-   * Icons come from the devicon CDN. If a slug doesn't exist the
-   * component falls back to a text chip, so a wrong guess degrades
-   * gracefully instead of showing a broken image.
-   */
-
   techStack: [
-    [
-      { name: "Python", slug: "python/python-original" },
-      { name: "C++", slug: "cplusplus/cplusplus-original" },
-      { name: "C", slug: "c/c-original" },
-      { name: "Rust", slug: "rust/rust-original" },
-      { name: "JavaScript", slug: "javascript/javascript-original" },
-      { name: "TypeScript", slug: "typescript/typescript-original" },
-      { name: "HTML", slug: "html5/html5-original" },
-      { name: "CSS", slug: "css3/css3-original" },
-      { name: "Bash", slug: "bash/bash-original" },
-      { name: "React", slug: "react/react-original" },
-      { name: "Next.js", slug: "nextjs/nextjs-original" },
-      { name: "Node.js", slug: "nodejs/nodejs-original" },
-    ],
-    [
-      { name: "PyTorch", slug: "pytorch/pytorch-original" },
-      { name: "TensorFlow", slug: "tensorflow/tensorflow-original" },
-      { name: "Keras", slug: "keras/keras-original" },
-      { name: "scikit-learn", slug: "scikitlearn/scikitlearn-original" },
-      { name: "NumPy", slug: "numpy/numpy-original" },
-      { name: "Pandas", slug: "pandas/pandas-original" },
-      { name: "spaCy", slug: "spacy/spacy-original" },
-      { name: "XGBoost", slug: "xgboost/xgboost-original" },
-      { name: "OpenCV", slug: "opencv/opencv-original" },
-      {
-        name: "Hugging Face",
-        url: "https://huggingface.co/front/assets/huggingface_logo-noborder.svg",
-        href: "https://huggingface.co",
-      },
-    ],
-    [
-      { name: "FastAPI", slug: "fastapi/fastapi-original" },
-      { name: "Matplotlib", slug: "matplotlib/matplotlib-original" },
-      { name: "Streamlit", slug: "streamlit/streamlit-original" },
-      { name: "MongoDB", slug: "mongodb/mongodb-original" },
-      { name: "MariaDB", slug: "mariadb/mariadb-original" },
-      { name: "Vite", slug: "vitejs/vitejs-original" },
-      { name: "Express", slug: "express/express-original" },
-      { name: "Tailwind", slug: "tailwindcss/tailwindcss-original" },
-    ],
-    [
-      { name: "Docker", slug: "docker/docker-original" },
-      { name: "GitHub Actions", slug: "githubactions/githubactions-original" },
-      { name: "Git", slug: "git/git-original" },
-      { name: "GitHub", slug: "github/github-original" },
-      { name: "Linux", slug: "linux/linux-original" },
-      { name: "Vercel", slug: "vercel/vercel-original" },
-    ],
-    [
-      { name: "Jupyter", slug: "jupyter/jupyter-original" },
-      { name: "VS Code", slug: "vscode/vscode-original" },
-      { name: "Postman", slug: "postman/postman-original" },
-      { name: "pytest", slug: "pytest/pytest-original" },
-    ],
-    [
-      { name: "LaTeX", slug: "latex/latex-original" },
-      { name: "Kaggle", slug: "kaggle/kaggle-original" },
-    ],
+    "Python", "C++", "C", "Rust", "JavaScript", "TypeScript",
+    "HTML", "CSS", "Bash", "React", "Next.js", "Node.js",
+    "PyTorch", "TensorFlow", "Keras", "scikit-learn", "NumPy", "Pandas",
+    "spaCy", "XGBoost", "OpenCV", "Hugging Face", "FastAPI", "Matplotlib",
+    "Streamlit", "MongoDB", "MariaDB", "Vite", "Express", "Tailwind",
+    "Docker", "GitHub Actions", "Git", "GitHub", "Linux", "Vercel",
+    "Jupyter", "VS Code", "Postman", "pytest", "LaTeX", "Kaggle",
   ],
 
   /* ─────────────────────────  CHARACTER  ───────────────────────── */
@@ -867,7 +827,7 @@ export const config = {
     /** The hair mesh has its own near-black material already; this only
      *  warms it away from pure black so it reads as hair, not a hole. */
     hair: "#140f0c",
-    shirt: "#2b2f3a",
+    shirt: "#354763",
     pants: "#1d2027",
     shoes: "#141519",
     /** Slightly rough, not plastic. 0 = mirror, 1 = chalk. */
@@ -901,6 +861,6 @@ export const config = {
     searchDepth: 12,
     /** Opening line for the assistant. It says what it is. */
     chatGreeting:
-      "Hi — I'm an AI assistant answering questions about Hasnat's work. Ask me about Raabta, the internships, the metrics, or anything on this site.",
+      "Hi, I’m an AI assistant answering questions about Hasnat’s work. Ask me about computer vision, search, forecasting or my internships.",
   },
 };

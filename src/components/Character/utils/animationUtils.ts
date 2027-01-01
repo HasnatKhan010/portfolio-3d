@@ -1,19 +1,10 @@
 import * as THREE from "three";
-import { GLTF } from "three-stdlib";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { eyebrowBoneNames, typingBoneNames } from "../../../data/boneData";
 
-/**
- * @param reduced under prefers-reduced-motion the perpetual clips are never
- *   started: the keyboard keys, the typing hands and the blink all loop forever
- *   with no way to pause them, which is exactly what WCAG 2.2.2 is about. The
- *   one-shot intro still plays — it is under five seconds, and it is what leaves
- *   the rig in its seated pose. Skipping it too would strand the character in
- *   its authored rest pose, which reads as a broken model rather than a
- *   respected preference.
- */
-const setAnimations = (gltf: GLTF, reduced = false) => {
-  let character = gltf.scene;
-  let mixer = new THREE.AnimationMixer(character);
+const setAnimations = (gltf: GLTF) => {
+  const character = gltf.scene;
+  const mixer = new THREE.AnimationMixer(character);
   if (gltf.animations) {
     const introClip = gltf.animations.find(
       (clip) => clip.name === "introAnimation"
@@ -21,43 +12,33 @@ const setAnimations = (gltf: GLTF, reduced = false) => {
     const introAction = mixer.clipAction(introClip!);
     introAction.setLoop(THREE.LoopOnce, 1);
     introAction.clampWhenFinished = true;
+    // Match the seated pose in the static first frame before crossfading.
     introAction.play();
-    if (!reduced) {
-      const clipNames = ["key1", "key2", "key5", "key6"];
-      clipNames.forEach((name) => {
-        const clip = THREE.AnimationClip.findByName(gltf.animations, name);
-        if (clip) {
-          const action = mixer?.clipAction(clip);
-          action!.play();
-          action!.timeScale = 1.2;
-        } else {
-          console.error(`Animation "${name}" not found`);
-        }
-      });
-      let typingAction: THREE.AnimationAction | null = null;
-      typingAction = createBoneAction(gltf, mixer, "typing", typingBoneNames);
-      if (typingAction) {
-        typingAction.enabled = true;
-        typingAction.play();
-        typingAction.timeScale = 1.2;
+    mixer.setTime(introClip!.duration);
+    const clipNames = ["key1", "key2", "key5", "key6"];
+    clipNames.forEach((name) => {
+      const clip = THREE.AnimationClip.findByName(gltf.animations, name);
+      if (clip) {
+        const action = mixer?.clipAction(clip);
+        action!.play();
+        action!.timeScale = 1.2;
+      } else {
+        console.error(`Animation "${name}" not found`);
       }
+    });
+    let typingAction: THREE.AnimationAction | null = null;
+    typingAction = createBoneAction(gltf, mixer, "typing", typingBoneNames);
+    if (typingAction) {
+      typingAction.enabled = true;
+      typingAction.play();
+      typingAction.timeScale = 1.2;
     }
   }
-  function startIntro() {
-    const introClip = gltf.animations.find(
-      (clip) => clip.name === "introAnimation"
-    );
-    const introAction = mixer.clipAction(introClip!);
-    introAction.clampWhenFinished = true;
-    introAction.reset().play();
-    if (reduced) return;
-    setTimeout(() => {
-      const blink = gltf.animations.find((clip) => clip.name === "Blink");
-      mixer.clipAction(blink!).play().fadeIn(0.5);
-    }, 2500);
-  }
+  const blink = gltf.animations.find((clip) => clip.name === "Blink");
+  if (blink) mixer.clipAction(blink).startAt(mixer.time + 2.5).play();
+
   function hover(gltf: GLTF, hoverDiv: HTMLDivElement) {
-    let eyeBrowUpAction = createBoneAction(
+    const eyeBrowUpAction = createBoneAction(
       gltf,
       mixer,
       "browup",
@@ -92,7 +73,7 @@ const setAnimations = (gltf: GLTF, reduced = false) => {
       hoverDiv.removeEventListener("mouseleave", onLeaveFace);
     };
   }
-  return { mixer, startIntro, hover };
+  return { mixer, hover };
 };
 
 const createBoneAction = (

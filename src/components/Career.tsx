@@ -19,11 +19,10 @@ const kindLabel: Record<string, string> = {
 
 const Career = () => {
   return (
-    <div className="career-section section-container">
+    <div id="experience" className="career-section section-container">
       <div className="career-container">
         <h2>
-          My career <span>&</span>
-          <br /> experience
+          Experience and education
         </h2>
         <div className="career-info">
           <div className="career-timeline">
@@ -41,7 +40,7 @@ const Career = () => {
                   <h3>{exp.position}</h3>
                   <h4>{exp.company}</h4>
                   <p className="career-meta">
-                    {exp.period} · {exp.location}
+                    {exp.period}{exp.location === "Remote" && " · Remote"}
                   </p>
                 </div>
                 <div className="career-when">

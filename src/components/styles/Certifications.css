@@ -7,13 +7,6 @@
    heading matches Career's scale without competing for attention.
    ══════════════════════════════════════════════════════════════════ */
 
-/* The 220px top padding is not arbitrary. `setAllTimeline` scrubs
-   `.career-section` from y:0 to y:20% of its own height, so the career block
-   slides ~500px DOWN into whatever follows it — which is why the template gives
-   it `margin-bottom: 250px` and gave Work's heading another `margin-top: 100px`.
-   At 120px the last career row came within 26px of this heading at 1280x720.
-   The push only exists above 1024px, where GsapScroll animates y:0 to y:0
-   instead, so the narrower breakpoints below keep their smaller padding. */
 .certs-section {
   display: flex;
   flex-direction: column;
@@ -22,7 +15,7 @@
   position: relative;
   height: auto;
   margin: auto;
-  padding: 220px 0 160px;
+  padding: 60px 0 120px;
 }
 
 .certs-container {

@@ -139,7 +139,9 @@ The configuration controls character colors, but not facial geometry or likeness
 
 **Project visuals**
 
-Project cards can optionally use custom images through the `image` field. When no image is provided, the application generates an SVG-based project card from the project's accent color and headline metric. Missing image files also fall back to the generated card.
+Set a project’s optional `demo` URL in `src/config.ts`. To feature a project on the home page, provide a screenshot in `image` and select the corresponding `preview` in `ProjectLab.tsx`. The camera, brief search and poster choices are small interactive examples. Bhao uses the published backtest results. The full list is searchable at `/myworks`.
+
+The animated sky uses the twilight landscape and a canvas overlay. It pauses outside the viewport, starts paused for reduced motion and has a manual play/pause control. The 3D character and project studies load separately from the initial text and artwork.
 
 **Social preview image**
 
@@ -200,23 +202,7 @@ Responsive behavior is centralized in:
 
 [`src/utils/breakpoints.ts`](src/utils/breakpoints.ts)
 
-The current breakpoints control when the 3D character is mounted and when the loading screen is required, preventing tablets and smaller devices from becoming stuck behind the desktop-only 3D loading flow.
-
-### Role Typography
-
-The role line is intentionally constrained because the text uses `white-space: nowrap`. Its responsive sizing is controlled through `--roleSize` in `Landing.css` so longer role strings remain within the available viewport without clipping.
-
-### Stability Fixes
-
-Several production issues have been addressed, including:
-
-* Cleanup of the `mousemove` listener and animation frame used by `SocialIcons`
-* Prevention of repeated `ScrollTrigger` refresh listener registration
-* Replacement of the invalid résumé `#` target
-* Correction of a selector that targeted a `span` while the element was an anchor
-* Correct project numbering beyond nine projects
-* Removal of an animation targeting markup that was no longer rendered
-* Fix for mobile horizontal overflow caused by `.cta-section` sizing
+The home page renders the introduction, links and a static portrait immediately. Above 1024px, the 3D scene loads separately when motion and data preferences allow it. Small screens and WebGL failures keep the portrait. Project demos and images are set in `src/config.ts`.
 
 ### SEO & Metadata Improvements
 

@@ -18,7 +18,8 @@ for (const cert of config.certifications) {
   if (cert.tier === "major") continue;
   if (cert.parent && majorTitles.has(cert.parent)) {
     const bucket = coursesByParent.get(cert.parent);
-    bucket ? bucket.push(cert) : coursesByParent.set(cert.parent, [cert]);
+    if (bucket) bucket.push(cert);
+    else coursesByParent.set(cert.parent, [cert]);
   } else {
     standalone.push(cert);
   }
@@ -38,22 +39,11 @@ const Verify = ({ url, label }: { url: string; label: string }) => (
 
 const Certifications = () => {
   return (
-    /* An id but no navbar entry, on purpose. The bar holds three short words
-       and is centred; a fourth reading "CERTIFICATIONS" unbalances it and
-       collides with the email address around 1100px. The id still makes
-       /#certifications linkable from a CV or the main portfolio — which is
-       the only reason anyone would want to jump straight here. */
     <div className="certs-section section-container" id="certifications">
       <div className="certs-container">
-        <h2>
-          Certifications <span>&</span>
-          <br /> credentials
-        </h2>
-
+        <h2>Credentials</h2>
         <p className="certs-lede">
-          {config.certifications.length} in total, every one of them verifiable
-          from this page. The three programmes are below; expand one to reach
-          the individual courses inside it.
+          Explore {config.certifications.length} verified courses and programmes. Open a programme to see its courses.
         </p>
 
         <div className="certs-grid">

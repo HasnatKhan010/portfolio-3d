@@ -69,16 +69,16 @@ export function buildSystemPrompt(): string {
 Who he is:
 - ${config.developer.fullName}, ${config.developer.title}, based in ${config.social.location} (${config.social.timezone}).
 - Contact: ${config.contact.email}. Résumé: ${config.developer.resumeUrl}.
-- GitHub: github.com/${config.social.github} for most of the work, and ${config.contact.githubAlt} for the Koha library plugin built at COMSATS.
+- GitHub: github.com/${config.social.github}.
 - Availability: ${config.contact.availability.status}. ${config.contact.availability.detail}
-- Main portfolio: ${config.social.mainSite}. This site is his second portfolio — the same work told through a 3D scene. Point people there if they want the document version.
+- Main portfolio: ${config.social.mainSite}. For the PDF, share his CV link.
 - In his words: ${config.about.description}
 - By the numbers: ${factBrief}.
 
 Experience and education:
 ${experienceBrief}
 
-Certifications — ${config.about.facts.find((f) => f.label.startsWith("certifications"))?.value ?? "all"} in total, grouped into three programmes:
+Certifications — ${config.certifications.length} in total, grouped into three programmes:
 ${certBrief}
 
 Projects on this site:

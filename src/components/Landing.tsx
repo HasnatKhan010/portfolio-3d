@@ -1,52 +1,37 @@
-import { PropsWithChildren } from "react";
+import { FiArrowDown, FiDownload, FiPause, FiPlay } from "react-icons/fi";
+import { PiHandWaving } from "react-icons/pi";
+import { useState } from "react";
+import SocialIcons from "./SocialIcons";
+import NightSky from "./NightSky";
+import { prefersReducedMotion } from "../utils/reducedMotion";
 import "./styles/Landing.css";
 import { config } from "../config";
 
-/**
- * The two role lines each hold a PAIR of children. initialFX() splits
- * `.landing-h2-1`/`.landing-h2-2` and `.landing-h2-info`/`.landing-h2-info-1`
- * and cross-fades them on a loop — the template shipped only the first of
- * each pair, so that animation was running against empty node lists.
- * Both halves are rendered here; the second sits absolutely on top of the
- * first (see Landing.css), and is hidden below 768px where the layout is
- * static.
- */
-const Landing = ({ children }: PropsWithChildren) => {
-  const nameParts = config.developer.fullName.split(" ");
-  const firstName = nameParts[0] || config.developer.name;
-  const lastName = nameParts.slice(1).join(" ") || "";
-  const [primary, primaryAlt] = config.developer.rolesPrimary;
-  const [secondary, secondaryAlt] = config.developer.rolesSecondary;
-
+const Landing = () => {
+  const [paused, setPaused] = useState(prefersReducedMotion);
   return (
-    <>
-      <div className="landing-section" id="landingDiv">
-        <div className="landing-container">
-          <div className="landing-intro">
-            <h2>Hello! I'm</h2>
-            <h1>
-              {firstName.toUpperCase()}
-              {' '}
-              <br />
-              {lastName && <span>{lastName.toUpperCase()}</span>}
-            </h1>
-          </div>
-          <div className="landing-info">
-            <h3>{config.developer.article}</h3>
-            <h2 className="landing-info-h2">
-              <div className="landing-h2-1">{primary}</div>
-              <div className="landing-h2-2">{primaryAlt}</div>
-            </h2>
-            <h2>
-              <div className="landing-h2-info">{secondary}</div>
-              <div className="landing-h2-info-1">{secondaryAlt}</div>
-            </h2>
-          </div>
+  <section className="landing-section" id="landingDiv" aria-labelledby="name">
+    <NightSky paused={paused} />
+    <div className="character-poster" aria-hidden="true" />
+    <div className="landing-container">
+      <div className="landing-intro">
+        <div className="hello"><PiHandWaving aria-hidden /> Hi, I’m</div>
+        <h1 id="name">{config.developer.fullName}<span>.</span></h1>
+        <div className="landing-role">{config.developer.title}</div>
+        <p>{config.developer.description}</p>
+        <div className="hero-actions">
+          <a className="primary-link" href="#work">View projects <FiArrowDown /></a>
+          <a className="cv-link" href={config.developer.resumeUrl} download>Download CV <FiDownload /></a>
         </div>
-        {children}
       </div>
-    </>
+      <div className="landing-footer">
+        <SocialIcons />
+        <button type="button" className="sky-switch" onClick={() => setPaused(!paused)}>
+          {paused ? <FiPlay /> : <FiPause />} {paused ? "Play sky" : "Pause sky"}
+        </button>
+      </div>
+    </div>
+  </section>
   );
 };
-
 export default Landing;

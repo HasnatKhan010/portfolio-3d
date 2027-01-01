@@ -20,7 +20,7 @@ import { Component, ErrorInfo, PropsWithChildren, ReactNode } from "react";
  * reads from the character, and the layout does not reserve space for it.
  */
 interface Props {
-  /** Called once, after the failure, so the loading screen can be released. */
+  /** Leave the static portrait visible if WebGL cannot start. */
   onError: () => void;
 }
 

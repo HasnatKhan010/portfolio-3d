@@ -1,43 +1,36 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense, useLayoutEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import "./App.css";
 
-const CharacterModel = lazy(() => import("./components/Character"));
-const MainContainer = lazy(() => import("./components/MainContainer"));
+import MainContainer from "./components/MainContainer";
 const MyWorks = lazy(() => import("./pages/MyWorks"));
 const Play = lazy(() => import("./pages/Play"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-import { LoadingProvider } from "./context/LoadingProvider";
 
-/* Announced rather than silent. The bare <div>Loading...</div> this replaces
-   was invisible to assistive tech: a screen reader user pressing a nav link got
-   no indication that anything was happening until the chunk arrived. */
 const RouteFallback = () => (
   <div className="route-fallback" role="status" aria-live="polite">
     Loading…
   </div>
 );
 
+function RoutePosition() {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView({ behavior: "instant" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
+  return null;
+}
+
 const App = () => {
   return (
     <BrowserRouter>
+      <RoutePosition />
       <Routes>
-        <Route
-          path="/"
-          element={
-            <LoadingProvider>
-              <Suspense>
-                <MainContainer>
-                  <Suspense>
-                    <CharacterModel />
-                  </Suspense>
-                </MainContainer>
-              </Suspense>
-            </LoadingProvider>
-          }
-        />
+        <Route path="/" element={<MainContainer />} />
         <Route
           path="/myworks"
           element={
@@ -66,8 +59,9 @@ const App = () => {
           }
         />
       </Routes>
-      <Analytics />
-      <SpeedInsights />
+      {import.meta.env.VITE_VERCEL_ANALYTICS === "true" && (
+        <><Analytics /><SpeedInsights /></>
+      )}
     </BrowserRouter>
   );
 };

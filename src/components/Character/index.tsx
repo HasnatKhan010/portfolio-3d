@@ -1,7 +1,1 @@
-import Scene from "./Scene";
-
-const CharacterModel = () => {
-  return <Scene />;
-};
-
-export default CharacterModel;
+export { default } from "./Scene";

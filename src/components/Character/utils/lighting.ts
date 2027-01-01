@@ -1,68 +1,23 @@
 import * as THREE from "three";
-import { RGBELoader } from "three-stdlib";
-import { gsap } from "gsap";
-import { prefersReducedMotion } from "../../../utils/reducedMotion";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 
-const setLighting = (scene: THREE.Scene) => {
-  const directionalLight = new THREE.DirectionalLight(0xc7a9ff, 0);
-  directionalLight.intensity = 0;
-  directionalLight.position.set(-0.47, -0.32, -1);
-  directionalLight.castShadow = true;
-  directionalLight.shadow.mapSize.width = 1024;
-  directionalLight.shadow.mapSize.height = 1024;
-  directionalLight.shadow.camera.near = 0.5;
-  directionalLight.shadow.camera.far = 50;
-  scene.add(directionalLight);
+export default function setLighting(scene: THREE.Scene, signal: AbortSignal) {
+  const key = new THREE.DirectionalLight(0xffe2ca, 1.6);
+  key.position.set(-3, 16, 5);
+  key.target.position.set(0, 13, 0);
+  const rim = new THREE.DirectionalLight(0xff975e, 3.2);
+  rim.position.set(4, 1, -4);
+  const point = new THREE.PointLight(0xc2d6ff, 0, 100, 3);
+  point.position.set(3, 12, 4);
+  scene.add(key, key.target, rim, point, new THREE.HemisphereLight(0xfff3ef, 0x827697, 0.55));
 
-  const pointLight = new THREE.PointLight(0xc2a4ff, 0, 100, 3);
-  pointLight.position.set(3, 12, 4);
-  pointLight.castShadow = true;
-  scene.add(pointLight);
+  new RGBELoader().load("/models/char_enviorment.hdr", (texture) => {
+    if (signal.aborted) return texture.dispose();
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = texture;
+    scene.environmentIntensity = 0.65;
+    scene.environmentRotation.set(5.76, 85.85, 1);
+  });
 
-  new RGBELoader()
-    .setPath("/models/")
-    .load("char_enviorment.hdr", function (texture) {
-      texture.mapping = THREE.EquirectangularReflectionMapping;
-      scene.environment = texture;
-      scene.environmentIntensity = 0;
-      scene.environmentRotation.set(5.76, 85.85, 1);
-    });
-
-  function setPointLight(screenLight: any) {
-    if (screenLight.material.opacity > 0.9) {
-      pointLight.intensity = screenLight.material.emissiveIntensity * 20;
-    } else {
-      pointLight.intensity = 0;
-    }
-  }
-  /* Under reduced motion the lights arrive at the same values in one frame
-     instead of fading up over two seconds. Zeroing the durations rather than
-     skipping the tweens matters here: these are the only things that ever
-     raise environmentIntensity off 0 and the directional light off intensity
-     0, so not running them at all would leave the character in the dark. */
-  const reduced = prefersReducedMotion();
-  const duration = reduced ? 0 : 2;
-  const ease = reduced ? "none" : "power2.inOut";
-  function turnOnLights() {
-    gsap.to(scene, {
-      environmentIntensity: 0.64,
-      duration: duration,
-      ease: ease,
-    });
-    gsap.to(directionalLight, {
-      intensity: 1,
-      duration: duration,
-      ease: ease,
-    });
-    gsap.to(".character-rim", {
-      y: "55%",
-      opacity: 1,
-      delay: reduced ? 0 : 0.2,
-      duration: duration,
-    });
-  }
-
-  return { setPointLight, turnOnLights };
-};
-
-export default setLighting;
+  return point;
+}

@@ -1,394 +1,53 @@
-.work-section h2 {
-  margin-top: 100px;
-  font-size: 70px;
-  font-weight: 500;
-}
-
-.work-section h2>span {
-  color: var(--accentColor);
-}
-
-.work-section {
-  transition: 0s;
-  height: 100vh;
-  box-sizing: border-box;
-  will-change: transform;
-}
-
-.work-container {
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  align-content: stretch;
-}
-
-.work-flex {
-  width: 100%;
-  display: flex;
-  height: 100%;
-  margin-left: -80px;
-  padding-right: 120px;
-  position: relative;
-}
-
-.work-box {
-  padding: 80px;
-  display: flex;
-  flex-direction: column;
-  width: 600px;
-  box-sizing: border-box;
-  border-right: 1px solid #363636;
-  flex-shrink: 0;
-  gap: 50px;
-  justify-content: start;
-}
-
-.work-flex .work-box:nth-child(even) {
-  flex-direction: column-reverse;
-}
-
-.work-flex::before,
-.work-flex::after {
-  content: "";
-  width: calc(50000vw);
-  height: 1px;
-  background-color: #363636;
-  position: absolute;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-}
-
-.work-flex::after {
-  top: 100%;
-}
-
-.work-title {
-  justify-content: space-between;
-  display: flex;
-  width: 100%;
-  margin-bottom: 20px;
-}
-
-.work-title>div {
-  text-align: right;
-}
-
-.work-title .work-index {
-  font-size: 50px;
-  line-height: 50px;
-  margin: 0;
-  font-weight: 600;
-}
-
-.work-info h3,
-.work-info h4 {
-  font-size: 26px;
-  font-weight: 500;
-  margin: 0;
-}
-
-.work-info p {
-  font-weight: 200;
-  color: #adacac;
-  margin: 0;
-  margin-top: 3px;
-}
-
-.work-info>p {
-  width: 90%;
-}
-
-.work-image {
-  display: flex;
-  width: 100%;
-  justify-content: center;
-}
-
-.work-image-in {
-  position: relative;
-}
-
-.work-link {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background-color: var(--backgroundColor);
-  width: 50px;
-  border-radius: 50px;
-  height: 50px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 25px;
-  box-shadow: 0px 0px 10px 0px rgba(255, 255, 255, 0.5),
-    inset 0px 0px 10px 0px #393939;
-  transition: 0.3s;
-  opacity: 0;
-}
-
-.work-image a:hover {
+.work-section, .myworks-page { width: min(85%, 1320px); margin: auto; padding: 52px 0; }
+.work-heading, .work-heading a, .work-nav, .work-tabs, .work-steps { display: flex; align-items: center; }
+.work-heading, .work-nav { justify-content: space-between; gap: 16px; }
+.work-heading { flex-wrap: wrap; margin-bottom: 38px; }
+.work-heading h2, .myworks-page h1 { margin: 0; font-size: clamp(38px, 5vw, 80px); font-weight: 550; line-height: 1.05; letter-spacing: -.055em; }
+.work-heading a { gap: 9px; font-size: 17px; color: var(--accentColor); }
+.work-heading a svg { transition: transform .22s; }
+.work-heading a:hover svg { transform: translate(3px,-3px); }
+.work-nav { margin-bottom: 36px; border-bottom: 1px solid #ffffff30; }
+.work-tabs { gap: clamp(20px, 3vw, 54px); }
+.work-nav button, .project button, .myworks-page button {
+  background: transparent;
+  border: none;
   color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
 }
-
-.work-image a:hover .work-link {
-  opacity: 1;
+.work-tabs button {
+  position: relative;
+  padding: 18px 0;
+  font-size: clamp(16px, 1.4vw, 21px);
+  color: #adb7c5;
+  transition: color .25s;
 }
-
-.work-image video {
+.work-tabs button[aria-pressed=true], .work-tabs button:hover { color: #f7f1ff; }
+.work-tabs button::after {
+  content: "";
   position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  background-color: #000;
-  object-fit: cover;
-}
-
-.work-image img {
-  max-width: 100%;
-  max-height: 350px;
-}
-
-@media only screen and (max-height: 900px) {
-  .work-image img {
-    max-height: 250px;
-  }
-
-  .work-box {
-    padding-top: 40px;
-    padding-bottom: 40px;
-  }
-
-  .work-section h2 {
-    font-size: 60px;
-    margin-bottom: 30px;
-    margin-top: 70px;
-  }
-}
-
-@media only screen and (max-width: 1400px) {
-  .work-title .work-index {
-    font-size: 35px;
-  }
-
-  .work-info p {
-    font-size: 13px;
-  }
-
-  .work-info h3,
-.work-info h4 {
-    font-size: 15px;
-  }
-
-  .work-box {
-    width: 450px;
-    padding: 50px;
-  }
-
-  .work-flex {
-    margin-left: -50px;
-    padding-right: 75px;
-  }
-
-  .work-section h2 {
-    font-size: 50px;
-  }
-}
-
-@media only screen and (max-width: 1400px) {
-  .work-box {
-    width: 350px;
-    padding: 30px;
-  }
-
-  .work-flex {
-    margin-left: -30px;
-    padding-right: 45px;
-  }
-}
-
-@media only screen and (max-height: 650px) {
-  .work-image img {
-    max-height: 200px;
-  }
-
-  .work-section h2 {
-    font-size: 40px;
-    margin-bottom: 20px;
-  }
-
-  .work-box {
-    gap: 20px;
-  }
-}
-
-/* @media only screen and (max-width: 900px) {
-  .work-image img {
-    max-height: 200px;
-  }
-  .work-section h2 {
-    font-size: 40px;
-    margin-bottom: 20px;
-  }
-  .work-box {
-    gap: 20px;
-  }
-} */
-@media only screen and (max-width: 1025px) {
-  .work-container {
-    align-content: normal;
-  }
-
-  .work-flex {
-    height: auto;
-  }
-}
-
-/* See All Works CTA Box */
-.work-box-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-right: none;
-}
-
-.see-all-works {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-}
-
-.see-all-works h3 {
-  font-size: 32px;
-  font-weight: 500;
-  color: #fff;
-}
-
-.see-all-works p {
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.6);
-  max-width: 250px;
-}
-
-.see-all-btn {
-  display: inline-block;
-  padding: 15px 35px;
-  font-size: 16px;
-  font-weight: 500;
-  color: #000;
+  inset: auto 0 -1px;
+  height: 2px;
   background: var(--accentColor);
-  border-radius: 30px;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  margin-top: 10px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .33s cubic-bezier(.2,.75,.3,1);
 }
-
-.see-all-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 10px 30px rgba(194, 164, 255, 0.4);
+.work-tabs button[aria-pressed=true]::after { transform: scaleX(1); }
+.work-steps { gap: 10px; padding-bottom: 9px; }
+.work-steps button {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid #ffffff40; border-radius: 50%; font-size: 22px;
+  transition: background .2s, color .2s;
 }
-
-/* Mobile: Stack work items vertically when GSAP pinning is disabled */
-@media only screen and (max-width: 768px) {
-  .work-section {
-    height: auto;
-    min-height: auto;
-  }
-
-
-  .work-flex {
-    flex-direction: column;
-    margin-left: 0;
-    padding-right: 0;
-    gap: 0;
-  }
-
-  .work-box {
-    width: 100%;
-    max-width: 100%;
-    padding: 30px 15px;
-    border-right: none;
-    border-bottom: 1px solid #363636;
-    gap: 20px;
-  }
-
-  .work-flex .work-box:nth-child(even) {
-    flex-direction: column;
-  }
-
-  .work-section h2 {
-    font-size: 36px;
-    margin-top: 50px;
-    margin-bottom: 20px;
-  }
-
-  .work-title .work-index {
-    font-size: 30px;
-    line-height: 30px;
-  }
-
-  .work-info h3,
-.work-info h4 {
-    font-size: 18px;
-  }
-
-  .work-image img {
-    max-height: 200px;
-  }
-
-  .work-box-cta {
-    padding: 40px 20px;
-    border-bottom: none;
-  }
-
-  .see-all-works h3 {
-    font-size: 24px;
-  }
-
-  .see-all-works p {
-    font-size: 14px;
-  }
-}
-
-/* Work.tsx does not build the pinned horizontal scroll under reduced motion,
-   which leaves .work-flex a row inside a viewport-height section that never
-   translates: card 01 visible, 02 through 05 off the right edge.
-
-   Only the layout half of the mobile block above is repeated here — enough to
-   turn the row into a column and let the section grow to fit it. The type
-   scale and padding are deliberately left alone, because this branch is
-   reached at any width and a desktop reader should still get desktop
-   typography. */
-@media (prefers-reduced-motion: reduce) {
-  .work-section {
-    height: auto;
-    min-height: auto;
-  }
-
-  .work-flex {
-    flex-direction: column;
-    margin-left: 0;
-    padding-right: 0;
-    gap: 0;
-  }
-
-  .work-box {
-    width: 100%;
-    max-width: 100%;
-    border-right: none;
-    border-bottom: 1px solid #363636;
-  }
-
-  .work-flex .work-box:nth-child(even) {
-    flex-direction: column;
-  }
-
-  .work-box-cta {
-    border-bottom: none;
-  }
+.work-steps button:hover { background: var(--accentColor); color: #18131a; }
+@media (max-width: 760px) {
+  .work-section, .myworks-page { width: 89%; }
+  .work-heading { margin-bottom: 15px; }
+  .work-nav { margin-bottom: 18px; }
+  .work-steps { display: none; }
+  .work-tabs { width: 100%; justify-content: space-between; gap: 5px; }
+  .work-tabs button { font-size: clamp(12px, 3.4vw, 16px); padding: 14px 0; }
+  .work-heading a { font-size: 15px; }
 }

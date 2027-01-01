@@ -1,85 +1,57 @@
 .header {
-  display: flex;
-  max-width: var(--cMaxWidth);
-  width: var(--cWidth);
-  justify-content: space-between;
-  padding: 15px 0px;
-  margin-bottom: -80px;
-  box-sizing: border-box;
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 0;
-  z-index: 9999;
+  inset: 0 0 auto;
+  z-index: 100;
+  transition: background-color .25s;
 }
-.header ul {
-  font-size: 11px;
+.header.scrolled, .header[data-open=true] {
+  background: rgb(11 8 12 / 96%);
+}
+.header-inner, .landing-container {
+  width: min(85%, 1500px);
+  margin: auto;
+}
+.header-inner {
   display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  column-gap: 20px;
-  row-gap: 6px;
-  align-items: end;
+  height: clamp(74px, 10vh, 100px);
+  align-items: center;
+  justify-content: space-between;
 }
-.header ul li {
-  margin-left: 0px;
-  letter-spacing: 0.8px;
-  color: #ccc;
-  font-weight: 600;
-  cursor: pointer;
-}
+.navbar-title { font-size: 30px; font-weight: 790; letter-spacing: -.09em; }
+.navbar-title span { color: var(--accentColor); }
+.header nav { display: flex; gap: clamp(20px, 3vw, 54px); }
+.header a:not(.navbar-title) { font-size: 16px; font-weight: 500; }
 .navbar-connect {
-  position: absolute;
-  display: none;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 13px;
-  letter-spacing: 0.8px;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 30px;
+  border: 1px solid #ffffff70;
+  padding: 10px 19px;
 }
-.navbar-title {
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.2px;
-}
-@media only screen and (min-width: 500px) {
-  .header {
-    padding: 20px 0px;
+#menu-toggle { display: none; }
+@media (max-width: 900px) {
+  .header-inner, .landing-container { width: 89%; }
+  .header-inner { height: 70px; }
+  #menu-toggle {
+    display: flex;
+    order: 3;
+    padding: 10px 0 10px 16px;
+    font-size: 24px;
+    color: inherit;
+    background: none;
+    border: 0;
   }
-  .header ul {
-    flex-direction: row;
-    align-items: center;
-    font-size: 14px;
+  .navbar-connect { margin-left: auto; padding: 7px 15px; }
+  .header nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 8px 5.5% 24px;
+    background: var(--backgroundColor);
+    gap: 0;
+    flex-direction: column;
   }
-  .header ul li {
-    color: #eae5ec;
-  }
-  .navbar-title {
-    font-size: 16px;
-  }
-}
-@media only screen and (min-width: 900px) {
-  .navbar-connect {
-    display: block;
-  }
-}
-@media only screen and (min-width: 1200px) {
-  .header {
-    padding: 35px 0px;
-  }
-  .header ul {
-    /* 80px when the row held three items. A fourth (CERTS) at that gap pushed
-       the row wide enough to collide with the centred email address. */
-    column-gap: 52px;
-    font-size: 16px;
-  }
-  .navbar-connect {
-    font-size: 16px;
-  }
-  .navbar-title {
-    font-size: 18px;
-  }
+  .header[data-open=true] nav { display: flex; }
+  .header nav a { padding: 12px 0; }
 }

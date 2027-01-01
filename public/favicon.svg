@@ -10,5 +10,5 @@
   </defs>
   <rect width="64" height="64" rx="14" fill="#0b080c" />
   <circle cx="32" cy="32" r="30" fill="url(#halo)" />
-  <circle cx="32" cy="32" r="14" fill="#c2a4ff" />
+  <circle cx="32" cy="32" r="14" fill="#e6c3ff" />
 </svg>

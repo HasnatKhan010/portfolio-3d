@@ -23,7 +23,7 @@ const PageLinks = () => (
       rel="noopener noreferrer"
       data-cursor="disable"
     >
-      Résumé <MdArrowOutward />
+      View CV <MdArrowOutward />
     </a>
     <a
       className="page-link"

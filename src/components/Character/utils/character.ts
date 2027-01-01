@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { DRACOLoader, GLTF, GLTFLoader } from "three-stdlib";
-import { setCharTimeline, setAllTimeline } from "../../utils/GsapScroll";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { decryptFile } from "./decrypt";
 import { config } from "../../../config";
 
@@ -107,75 +107,20 @@ const applyAppearance = (character: THREE.Object3D) => {
   }
 };
 
-const setCharacter = (
-  renderer: THREE.WebGLRenderer,
-  scene: THREE.Scene,
-  camera: THREE.PerspectiveCamera
-) => {
-  const loader = new GLTFLoader();
-  const dracoLoader = new DRACOLoader();
-  dracoLoader.setDecoderPath("/draco/");
-  loader.setDRACOLoader(dracoLoader);
-
-  const loadCharacter = () => {
-    return new Promise<GLTF | null>(async (resolve, reject) => {
-      let blobUrl: string | undefined;
-      try {
-        const encryptedBlob = await decryptFile(
-          "/models/character.enc",
-          "Character3D#@"
-        );
-        blobUrl = URL.createObjectURL(new Blob([encryptedBlob]));
-
-        let character: THREE.Object3D;
-        loader.load(
-          blobUrl,
-          async (gltf) => {
-            character = gltf.scene;
-
-            /* Recolour BEFORE compileAsync, so the shaders that get
-               compiled are the ones actually rendered. Doing it after
-               forces a second compile on the first frame. */
-            applyAppearance(character);
-
-            await renderer.compileAsync(character, camera, scene);
-            character.traverse((child: any) => {
-              if (child.isMesh) {
-                const mesh = child as THREE.Mesh;
-                child.castShadow = false;
-                child.receiveShadow = false;
-                mesh.frustumCulled = true;
-                if (mesh.material && !Array.isArray(mesh.material)) {
-                  (mesh.material as THREE.ShaderMaterial).precision = 'mediump';
-                }
-              }
-            });
-            resolve(gltf);
-            setCharTimeline(character, camera);
-            setAllTimeline();
-            character!.getObjectByName("footR")!.position.y = 3.36;
-            character!.getObjectByName("footL")!.position.y = 3.36;
-            dracoLoader.dispose();
-            /* The decrypted 1.5 MB blob is held in memory for the life of
-               the page unless it is revoked. The parser is done with it. */
-            if (blobUrl) URL.revokeObjectURL(blobUrl);
-          },
-          undefined,
-          (error) => {
-            console.error("Error loading GLTF model:", error);
-            if (blobUrl) URL.revokeObjectURL(blobUrl);
-            reject(error);
-          }
-        );
-      } catch (err) {
-        if (blobUrl) URL.revokeObjectURL(blobUrl);
-        reject(err);
-        console.error(err);
-      }
-    });
-  };
-
-  return { loadCharacter };
-};
-
-export default setCharacter;
+export default async function loadCharacter(signal: AbortSignal): Promise<GLTF> {
+  const draco = new DRACOLoader().setDecoderPath("/draco/");
+  const loader = new GLTFLoader().setDRACOLoader(draco);
+  try {
+    const data = await decryptFile("/models/character.enc", "Character3D#@", signal);
+    signal.throwIfAborted();
+    const gltf = await loader.parseAsync(data, "");
+    applyAppearance(gltf.scene);
+    for (const name of ["footR", "footL"]) {
+      const foot = gltf.scene.getObjectByName(name);
+      if (foot) foot.position.y = 3.36;
+    }
+    return gltf;
+  } finally {
+    draco.dispose();
+  }
+}
