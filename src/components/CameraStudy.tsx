@@ -188,7 +188,7 @@ export default function CameraStudy() {
     <div className="camera-study">
       <canvas ref={canvas} aria-label="Sample 3D camera. Drag horizontally to rotate or use the rotate buttons." />
       <div className="camera-controls">
-        <button aria-label="Rotate left" onClick={() => controls.current?.turn(-.55)}><FiRotateCcw /></button>
+        <button className="action round" aria-label="Rotate left" onClick={() => controls.current?.turn(-.55)}><FiRotateCcw /></button>
         <div className="lab-options">
           {["Solid", "Point cloud"].map((name, i) => (
             <button key={name} aria-pressed={cloud === !!i} onClick={() => {
@@ -197,7 +197,7 @@ export default function CameraStudy() {
             }}>{name}</button>
           ))}
         </div>
-        <button aria-label="Rotate right" onClick={() => controls.current?.turn(.55)}><FiRotateCw /></button>
+        <button className="action round" aria-label="Rotate right" onClick={() => controls.current?.turn(.55)}><FiRotateCw /></button>
       </div>
       <small>Sample geometry · Drag to rotate</small>
     </div>

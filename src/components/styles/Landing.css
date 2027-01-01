@@ -15,7 +15,7 @@
   pointer-events: none;
 }
 .landing-intro { width: fit-content; padding: 108px 0; pointer-events: auto; }
-.hello, .hero-actions, .hero-actions a, .landing-footer, .sky-switch {
+.hello, .hero-actions, .landing-footer {
   display: flex;
   align-items: center;
 }
@@ -40,12 +40,16 @@
   color: #e0e3ea;
   text-wrap: pretty;
 }
-.hero-actions { gap: clamp(22px, 2.5vw, 42px); }
-.hero-actions a { gap: 12px; font-size: 16px; font-weight: 590; min-height: 52px; }
-.hero-actions svg { font-size: 19px; }
-.primary-link { background: var(--accentColor); color: var(--backgroundColor); padding: 0 24px; border-radius: 32px; transition: background-color .2s; }
-.primary-link:hover { background: var(--accentLight); color: var(--backgroundColor); }
-.cv-link svg { color: var(--accentColor); }
+.hero-actions { gap: 14px; }
+.hero-actions .primary-link svg {
+  box-sizing: content-box;
+  border-radius: 50%;
+  padding: 10px;
+  background: #211334;
+  color: #f6efff;
+  stroke-width: 2.3;
+}
+.cv-link svg { color: var(--accentLight); }
 .landing-footer {
   position: absolute;
   bottom: clamp(24px, 5vh, 64px);
@@ -53,18 +57,7 @@
   justify-content: space-between;
   pointer-events: auto;
 }
-.sky-switch {
-  background: #0b080c66;
-  border: 1px solid #ffffff42;
-  border-radius: 30px;
-  color: #fff;
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-  gap: 8px;
-  padding: 10px 16px;
-}
-.sky-switch:hover { background: #0b080cbd; border-color: var(--accentColor); }
+.landing-footer .sky-switch.action { gap: 8px; font-size: 14px; padding-inline: 15px; }
 .night-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .character-model, .character-poster {
   position: absolute;
@@ -101,22 +94,22 @@
   .landing-intro h1 { font-size: 13vw; margin: 7px 0 9px; }
   .landing-role { font-size: clamp(19px, 5.75vw, 26px); }
   .landing-intro p { max-width: 410px; font-size: 16px; margin: 9px 0 20px; }
-  .hero-actions { gap: 20px; }
-  .hero-actions a { font-size: 14px; gap: 7px; min-height: 46px; }
-  .primary-link { padding: 0 17px; }
+  .hero-actions { gap: 10px; }
+  .hero-actions .primary-link svg { padding: 8px; }
   .landing-footer { bottom: 18px; }
-  .sky-switch { font-size: 13px; gap: 6px; padding: 9px 14px; }
+  .landing-footer .sky-switch.action { font-size: 13px; padding-inline: 12px; }
   .social-icons { gap: 4px; }
   .social-icons a { font-size: 18px; }
   .character-poster { height: min(65svh, calc(100% - 310px), 135vw); left: 50%; bottom: 23px; }
 }
 @media (max-width: 360px) {
-  .hero-actions { gap: 12px; }
-  .hero-actions a { font-size: 13px; }
-  .primary-link { padding: 0 12px; }
+  .hero-actions { gap: 6px; }
   .character-poster { height: min(54svh, 390px); }
   .landing-intro { padding-top: 80px; }
   .landing-section { min-height: max(715px, 100svh); }
+}
+@media (max-width: 320px) {
+  .hero-actions .primary-link svg { padding: 0; background: none; color: inherit; }
 }
 @media (min-width: 761px) and (max-width: 1024px) and (orientation: portrait) {
   .landing-intro { align-self: start; padding-top: 15svh; }

@@ -69,7 +69,7 @@ function BriefSearch() {
             <p>{line.slice(0, at)}<mark>{line.slice(at, at + term.length)}</mark>{line.slice(at + term.length)}</p>
           </div>
         ))}
-        {!matches.length && <button onClick={() => setQuery("cover")}>Search for “cover” instead</button>}
+        {!matches.length && <button className="action" onClick={() => setQuery("cover")}>Search for “cover” instead</button>}
       </div>
     </div>
   );
@@ -97,7 +97,7 @@ function DesignChoice() {
       </div>
       <div className="design-actions">
         <span>{finished ? "Shortlist complete" : `Sample round ${picks.length + 1} of 3`}</span>
-        <button onClick={() => setPicks([])} disabled={!picks.length}><FiRotateCcw /> Start over</button>
+        <button className="action" onClick={() => setPicks([])} disabled={!picks.length}><FiRotateCcw /> Start over</button>
       </div>
     </div>
   );

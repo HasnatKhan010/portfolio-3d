@@ -3,11 +3,27 @@
 .work-heading, .work-nav { justify-content: space-between; gap: 16px; }
 .work-heading { flex-wrap: wrap; margin-bottom: 38px; }
 .work-heading h2, .myworks-page h1 { margin: 0; font-size: clamp(38px, 5vw, 80px); font-weight: 550; line-height: 1.05; letter-spacing: -.055em; }
-.work-heading a { gap: 9px; font-size: 17px; color: var(--accentColor); }
-.work-heading a svg { transition: transform .22s; }
-.work-heading a:hover svg { transform: translate(3px,-3px); }
-.work-nav { margin-bottom: 36px; border-bottom: 1px solid #ffffff30; }
-.work-tabs { gap: clamp(20px, 3vw, 54px); }
+.work-heading a.action { color: var(--accentLight); font-size: 15px; }
+.work-nav { margin-bottom: 36px; }
+.work-tabs {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: 999px;
+  background: #ffffff07;
+  border: 1px solid #ffffff1c;
+}
+.tab-highlight {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(#49385e, #30223e);
+  box-shadow: inset 0 0 0 1px #dbb6ff57, inset 0 2px 4px #ffffff0d, 0 3px 12px #0003;
+  transition: transform .42s cubic-bezier(.22,.85,.2,1);
+}
 .work-nav button, .project button, .myworks-page button {
   background: transparent;
   border: none;
@@ -17,37 +33,22 @@
   padding: 0;
 }
 .work-tabs button {
-  position: relative;
-  padding: 18px 0;
-  font-size: clamp(16px, 1.4vw, 21px);
-  color: #adb7c5;
-  transition: color .25s;
+  border-radius: 99px;
+  padding: 13px clamp(12px, 1.6vw, 28px);
+  font-size: clamp(15px, 1.15vw, 18px);
+  font-weight: 530;
+  white-space: nowrap;
+  color: #bcb5c9;
+  transition: color .24s, background-color .24s, scale .22s;
 }
-.work-tabs button[aria-pressed=true], .work-tabs button:hover { color: #f7f1ff; }
-.work-tabs button::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: var(--accentColor);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform .33s cubic-bezier(.2,.75,.3,1);
-}
-.work-tabs button[aria-pressed=true]::after { transform: scaleX(1); }
-.work-steps { gap: 10px; padding-bottom: 9px; }
-.work-steps button {
-  width: 44px; height: 44px; display: grid; place-items: center;
-  border: 1px solid #ffffff40; border-radius: 50%; font-size: 22px;
-  transition: background .2s, color .2s;
-}
-.work-steps button:hover { background: var(--accentColor); color: #18131a; }
+.work-tabs button[aria-pressed=true] { color: #faf4ff; }
+.work-tabs button:hover { color: white; background-color: #ffffff08; }
+.work-steps { gap: 10px; }
 @media (max-width: 760px) {
   .work-section, .myworks-page { width: 89%; }
   .work-heading { margin-bottom: 15px; }
   .work-nav { margin-bottom: 18px; }
   .work-steps { display: none; }
-  .work-tabs { width: 100%; justify-content: space-between; gap: 5px; }
-  .work-tabs button { font-size: clamp(12px, 3.4vw, 16px); padding: 14px 0; }
-  .work-heading a { font-size: 15px; }
+  .work-tabs { width: 100%; }
+  .work-tabs button { font-size: clamp(11px, 3.3vw, 16px); padding: 14px 0; }
 }

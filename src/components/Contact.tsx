@@ -52,14 +52,14 @@ export default function Contact() {
             <div className="email-line">
               <FiMail aria-hidden />
               <a ref={email} href={`mailto:${config.contact.email}`}>{config.contact.email}</a>
-              <button type="button" onClick={copy} aria-label="Copy email address" title="Copy email address">
+              <button className="action round" data-copied={notice === "Email copied"} type="button" onClick={copy} aria-label="Copy email address" title="Copy email address">
                 {notice === "Email copied" ? <FiCheck /> : <FiCopy />}
               </button>
               <span role="status">{notice}</span>
             </div>
             <div className="contact-links">
               <SocialIcons labels />
-              <a href={config.developer.resumeUrl} download><FiDownload /> CV</a>
+              <a className="action" href={config.developer.resumeUrl} download><FiDownload /> CV</a>
             </div>
           </div>
           <figure className="contact-portrait">

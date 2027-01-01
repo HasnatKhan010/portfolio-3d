@@ -1,0 +1,191 @@
+/* Shared button surfaces. Individual sections own spacing and icon direction. */
+:root {
+  --action-ease: cubic-bezier(.2,.8,.2,1);
+}
+:root .action {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  gap: 9px;
+  box-sizing: border-box;
+  padding: 0 19px;
+  min-height: 44px;
+  border: 1px solid #e2d2ff40;
+  border-radius: 999px;
+  color: #f9f6ff;
+  background: linear-gradient(115deg, #ffffff0c, #ffffff02), #17122299;
+  box-shadow: inset 0 1px #ffffff0a, 0 3px 10px #08051018;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 550;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate .32s var(--action-ease), scale .26s var(--action-ease),
+    box-shadow .3s, filter .2s, border-color .28s, background-color .28s, color .24s;
+}
+:root .action.primary {
+  color: #190e2a;
+  font-weight: 620;
+  background: linear-gradient(115deg, #e1c8ff, var(--accentColor) 65%, #b69aff);
+  border-color: #e4cdff91;
+  box-shadow: inset 0 1px 0 #ffffff6b, 0 4px 20px #9965ff24;
+}
+:root .action.round {
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  font-size: 18px;
+}
+.action > svg {
+  flex: none;
+  width: 1.16em;
+  height: 1.16em;
+  transition: translate .32s var(--action-ease), rotate .4s var(--action-ease), scale .3s var(--action-ease);
+}
+.action::before, .action::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.action::before {
+  background: radial-gradient(ellipse at 50% 100%, #c4a6ff4d, transparent 75%);
+  opacity: 0;
+  transform: translateY(50%);
+  transition: opacity .28s, transform .38s var(--action-ease);
+}
+.action::after {
+  background: linear-gradient(110deg, transparent 24%, #ffffff26 47%, transparent 70%);
+  transform: translateX(-110%);
+}
+.action.primary::after { background: linear-gradient(110deg, transparent 25%, #ffffff85 50%, transparent 75%); }
+@keyframes sweep { to { transform: translateX(110%); } }
+@keyframes arrow-drop {
+  0%, 100% { translate: 0 0; }
+  42% { translate: 0 3px; }
+  72% { translate: 0 -1px; }
+}
+@keyframes icon-in { from { opacity: 0; scale: .55; rotate: -32deg; } }
+@keyframes expand-in { from { opacity: 0; translate: 0 -5px; } }
+
+.header nav a, .contact-base a, .email-line a, .page-link {
+  background-image: linear-gradient(var(--accentColor), var(--accentColor));
+  background-size: 0 1px;
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  transition: background-size .34s var(--action-ease), color .25s;
+}
+@media (min-width: 901px) { .header nav a { padding-block: 6px; } }
+.contact-base a { background-position: left 90%; }
+.contact-base svg, .page-link svg, .certs-courses li svg {
+  transition: translate .3s var(--action-ease);
+}
+:root .action:focus-visible, :root button:focus-visible, :root summary:focus-visible {
+  outline: 2px solid var(--accentLight);
+  outline-offset: 3px;
+}
+:root .action:disabled { cursor: default; }
+:root .action:is(:focus-visible, [aria-expanded=true]) { border-color: var(--accentColor); }
+:root .action[aria-pressed=true] { background: var(--accentColor); border-color: var(--accentColor); color: #170d27; }
+:root .action[data-copied=true] { background: #adf2d6; color: #11271f; }
+:root .action:is(.career-link, .certs-verify, .control-btn, .back-button) {
+  font-size: 14px;
+  padding-inline: 15px;
+  min-height: 40px;
+}
+:root .action:is(.career-link, .certs-verify) { color: var(--accentLight); }
+:root .hero-actions a { min-height: 54px; font-size: 16px; }
+:root .hero-actions .primary-link { padding: 0 7px 0 23px; gap: 18px; }
+:root .action.round.chat-send-btn { width: 40px; height: 40px; min-height: 40px; }
+:root .action.round.chat-send-btn svg { width: 17px; height: 17px; }
+:root .action.round svg { stroke-width: 1.9; }
+:root .social-icons .action svg { stroke-width: 0; }
+
+.skill-area summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  list-style: none;
+}
+.skill-area summary::-webkit-details-marker { display: none; }
+.skill-area summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid;
+  border-bottom: 1.6px solid;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .27s var(--action-ease);
+}
+.skill-area details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+summary { transition: color .25s, padding .28s var(--action-ease); }
+details[open] > summary { color: var(--accentLight); }
+.certs-courses summary { min-height: 40px; }
+@media (prefers-reduced-motion: no-preference) {
+  .primary-link svg { animation: arrow-drop .85s .45s 2; }
+  .email-line button[data-copied=true] svg, .sky-switch svg, #menu-toggle svg,
+  .lab-toolbar button svg { animation: icon-in .32s var(--action-ease); }
+  .skill-area details[open] p, .certs-courses[open] ul,
+  .header[data-open=true] nav { animation: expand-in .28s var(--action-ease); }
+  @media (hover: hover) and (pointer: fine) {
+    :root .action:not(:disabled):hover {
+      translate: 0 -2px;
+      border-color: #d7bdffb8;
+      box-shadow: inset 0 1px #ffffff1c, 0 6px 22px #9666f126;
+    }
+    :root .action.primary:hover { box-shadow: inset 0 1px #ffffffab, 0 6px 26px #ac78ff52; }
+    .action:not(:disabled):hover::before { opacity: 1; transform: none; }
+    .action:not(:disabled):hover::after { animation: sweep .67s var(--action-ease); }
+    :is(.navbar-connect, .work-heading a, .career-link, .certs-verify, .chat-send-btn, .project-links a:first-child:not(:last-child), .page-link, .contact-base a, .certs-courses li a):hover svg { translate: 2px -2px; }
+    :is(.cv-link, .primary-link, .contact-links > a):hover svg { translate: 0 2px; }
+    .contact-base a:last-child:hover svg { translate: 0 -3px; }
+    :is(.action[aria-label^="Previous"], .myworks-page header > a, .back-button):hover svg { translate: -3px; }
+    .action[aria-label^="Next"]:hover svg { translate: 3px; }
+    :is(.camera-controls > .action, .control-btn, .design-actions button):hover svg { rotate: -50deg; }
+    :is(.camera-controls > .action:last-child, .control-btn:last-child, .dialog-controls .action:last-child):hover svg { rotate: 90deg; }
+    :is(.social-icons, .lab-toolbar, .email-line) .action:hover svg { scale: 1.12; }
+    .project summary:hover, .certs-courses summary:hover { padding-inline: 6px; }
+  }
+  :root :is(.action, .work-tabs button, .lab-options button, button.poster, .project-row):not(:disabled):active {
+    scale: .95;
+    translate: 0 1px;
+    transition-duration: .08s;
+  }
+  :root .myworks-page .project-row:not(:disabled):active { scale: .99; }
+}
+:is(.header nav a, .contact-base a, .email-line a, .page-link):is(:hover,:focus-visible) {
+  background-size: 100% 1px;
+  color: var(--accentLight);
+}
+:root .action:active:not(:disabled) { border-color: var(--accentLight); }
+:root .action.primary:focus-visible { box-shadow: 0 0 0 3px #170d27, 0 0 24px #ac78ff70; }
+:root .action.primary:hover { filter: brightness(1.06); }
+@media (hover: none) {
+  .action:not(:disabled):active::before { opacity: 1; transform: none; transition-duration: .06s; }
+}
+.action:where(:not(.primary, :disabled, [aria-pressed=true], [data-copied=true])):is(:hover,:focus-visible) {
+  color: white;
+  background-color: #38264c;
+}
+@media (max-width: 760px) {
+  :root .hero-actions a { min-height: 46px; font-size: 14px; gap: 7px; }
+  :root .hero-actions .primary-link { gap: 9px; padding: 0 6px 0 15px; }
+  :root .hero-actions .cv-link { padding-inline: 14px; }
+  :root .work-heading a.action { font-size: 14px; min-height: 38px; padding-inline: 14px; }
+  :root .project-links a.action { font-size: 13px; gap: 6px; padding-inline: 12px; }
+}
+@media (max-width: 360px) {
+  :root .hero-actions a { font-size: 13px; }
+  :root .game-controls .control-btn { padding-inline: 8px; font-size: 13px; }
+  :root .hero-actions .primary-link { padding-left: 10px; gap: 5px; }
+  :root .hero-actions .cv-link { padding-inline: 9px; gap: 4px; }
+}

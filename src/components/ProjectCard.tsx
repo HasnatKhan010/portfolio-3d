@@ -25,7 +25,7 @@ function ProjectPreview({ project }: { project: Project }) {
     <div ref={frame} className={`lab lab-${project.preview}`}>
       <div className="lab-toolbar">
         <span>{screen ? "Project screenshot" : "Interactive preview"}</span>
-        <button onClick={() => setScreen(!screen)}>
+        <button className="action" onClick={() => setScreen(!screen)}>
           {screen ? <><FiCommand /> Try it</> : <><FiImage /> Screenshot</>}
         </button>
       </div>
@@ -62,8 +62,8 @@ export default function ProjectCard({ project }: { project: Project }) {
           </details>
         )}
         <div className="project-links">
-          {demo && <a href={demo} target="_blank" rel="noopener noreferrer">Open demo <FiArrowUpRight /></a>}
-          <a href={link} target="_blank" rel="noopener noreferrer"><FiGithub /> Source code</a>
+          {demo && <a className="action primary" href={demo} target="_blank" rel="noopener noreferrer">Open demo <FiArrowUpRight /></a>}
+          <a className={demo ? "action" : "action primary"} href={link} target="_blank" rel="noopener noreferrer"><FiGithub /> Source code</a>
         </div>
       </div>
       {project.preview && <ProjectPreview project={project} />}

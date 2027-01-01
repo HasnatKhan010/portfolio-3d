@@ -20,13 +20,13 @@ const Landing = () => {
         <div className="landing-role">{config.developer.title}</div>
         <p>{config.developer.description}</p>
         <div className="hero-actions">
-          <a className="primary-link" href="#work">View projects <FiArrowDown /></a>
-          <a className="cv-link" href={config.developer.resumeUrl} download>Download CV <FiDownload /></a>
+          <a className="primary-link action primary" href="#work">View projects <FiArrowDown /></a>
+          <a className="cv-link action" href={config.developer.resumeUrl} download>Download CV <FiDownload /></a>
         </div>
       </div>
       <div className="landing-footer">
         <SocialIcons />
-        <button type="button" className="sky-switch" onClick={() => setPaused(!paused)}>
+        <button type="button" className="sky-switch action" onClick={() => setPaused(!paused)}>
           {paused ? <FiPlay /> : <FiPause />} {paused ? "Play sky" : "Pause sky"}
         </button>
       </div>

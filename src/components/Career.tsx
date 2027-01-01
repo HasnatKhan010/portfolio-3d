@@ -76,7 +76,7 @@ const Career = () => {
 
                 {exp.link && (
                   <a
-                    className="career-link"
+                    className="career-link action"
                     href={exp.link.url}
                     target="_blank"
                     rel="noopener noreferrer"

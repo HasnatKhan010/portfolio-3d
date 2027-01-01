@@ -4,7 +4,7 @@
 .myworks-page header, .work-filters { justify-content: space-between; margin-bottom: 55px; }
 .myworks-page .page-links { margin: 0; }
 .work-filters { margin: 34px 0 0; gap: 24px; }
-.work-filters button, .myworks-page .clear-projects, .project-search {
+.project-search {
   font-size: 15px;
   border: 1px solid #ffffff40;
   border-radius: 25px;
@@ -55,8 +55,7 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 .dialog-frame { padding: 0 clamp(20px, 4vw, 58px) 40px; }
 .dialog-controls { position: sticky; z-index: 3; top: 0; background: #16121e; flex-wrap: nowrap; padding: 14px 0; margin-bottom: 15px; border-bottom: 1px solid #ffffff25; }
 .dialog-controls span { font-size: 14px; color: #c4cdd9; margin-right: auto; }
-.dialog-controls button { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 50%; font-size: 21px; background: #ffffff0d; }
-.dialog-controls button:hover { color: var(--accentColor); }
+.dialog-controls span { overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .myworks-page .project-row { grid-template-columns: minmax(0,1fr) 30px; gap: 3px; padding: 21px 0; }
   .project-row span { grid-column: 1; font-size: 13px; }
@@ -66,5 +65,5 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   .dialog-controls span { font-size: 12px; }
   .project-dialog { width: 96vw; }
   .work-filters > div { gap: 7px; }
-  .work-filters button { padding: 9px 13px; }
+  .work-filters button.action { padding: 9px 13px; }
 }

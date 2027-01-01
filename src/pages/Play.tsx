@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
+import { FiArrowLeft, FiRefreshCw, FiRotateCcw, FiSend } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { Chess, Square, PieceSymbol, Color } from "chess.js";
 import StockfishEngine from "../utils/stockfishEngine";
@@ -441,8 +442,8 @@ const Play = () => {
       </h1>
       {/* Header */}
       <div className="play-header">
-        <Link to="/" className="back-button" data-cursor="disable">
-          ← Back to Home
+        <Link to="/" className="back-button action" data-cursor="disable">
+          <FiArrowLeft aria-hidden /> Back to home
         </Link>
         <PageLinks />
       </div>
@@ -495,12 +496,12 @@ const Play = () => {
               data-cursor="disable"
             />
             <button
-              className="chat-send-btn"
+              className="chat-send-btn action primary round"
               onClick={sendMessage}
               aria-label="Send message"
               data-cursor="disable"
             >
-              <span aria-hidden="true">➤</span>
+              <FiSend aria-hidden />
             </button>
           </div>
         </div>
@@ -640,11 +641,11 @@ const Play = () => {
 
           {/* Controls */}
           <div className="game-controls">
-            <button onClick={resetGame} className="control-btn" data-cursor="disable">
-              New Game
+            <button onClick={resetGame} className="control-btn action" data-cursor="disable">
+              <FiRotateCcw aria-hidden /> New game
             </button>
-            <button onClick={flipBoard} className="control-btn" data-cursor="disable">
-              Flip Board
+            <button onClick={flipBoard} className="control-btn action" data-cursor="disable">
+              <FiRefreshCw aria-hidden /> Flip board
             </button>
           </div>
 

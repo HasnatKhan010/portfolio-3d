@@ -52,29 +52,6 @@
   gap: 12px;
 }
 
-.notfound-link {
-  display: inline-block;
-  padding: 12px 20px;
-  border: 1px solid #363636;
-  border-radius: 2px;
-  font-size: 0.875rem;
-  letter-spacing: 0.5px;
-  color: #eae5ec;
-  text-decoration: none;
-  transition: border-color 0.25s, color 0.25s;
-}
-
-.notfound-link:hover,
-.notfound-link:focus-visible {
-  border-color: var(--accentColor);
-  color: var(--accentColor);
-}
-
-.notfound-link:focus-visible {
-  outline: 2px solid var(--accentColor);
-  outline-offset: 2px;
-}
-
 @media only screen and (max-width: 600px) {
   .notfound-links {
     flex-direction: column;

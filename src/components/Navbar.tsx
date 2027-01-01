@@ -24,7 +24,7 @@ const Navbar = () => {
     }}>
       <div className="header-inner">
         <a className="navbar-title" href="#landingDiv" aria-label="Hasnat Khan, home" onClick={() => setOpen(false)}>{config.developer.initials}<span>.</span></a>
-        <button id="menu-toggle" aria-expanded={open} aria-controls="main-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
+        <button id="menu-toggle" className="action round" aria-expanded={open} aria-controls="main-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
           {open ? <FiX /> : <FiMenu />}
         </button>
         <nav id="main-nav" aria-label="Main" onClick={() => setOpen(false)}>
@@ -34,7 +34,7 @@ const Navbar = () => {
           <a href="#certifications">Credentials</a>
           <Link to="/play">Play</Link>
         </nav>
-        <a href="#contact" className="navbar-connect" onClick={() => setOpen(false)}>Let’s talk <FiArrowUpRight /></a>
+        <a href="#contact" className="navbar-connect action" onClick={() => setOpen(false)}>Let’s talk <FiArrowUpRight /></a>
       </div>
     </header>
   );

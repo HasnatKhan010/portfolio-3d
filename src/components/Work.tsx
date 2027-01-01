@@ -16,7 +16,7 @@ export default function Work() {
     <section className="work-section" id="work" aria-labelledby="work-title">
       <div className="work-heading">
         <h2 id="work-title">Selected work</h2>
-        <Link to="/myworks">All {config.projects.length} projects <FiArrowUpRight /></Link>
+        <Link className="action" to="/myworks">All {config.projects.length} projects <FiArrowUpRight /></Link>
       </div>
       <div className="work-nav">
         <div className="work-tabs" role="group" aria-label="Featured projects" onKeyDown={e => {
@@ -29,6 +29,7 @@ export default function Work() {
           select(next);
           buttons[next].focus();
         }}>
+          <span className="tab-highlight" aria-hidden style={{ transform: "translateX(" + index * 100 + "%)", width: 100 / featured.length + "%" }} />
           {featured.map((item, pos) => (
             <button key={item.id} aria-pressed={index === pos} onClick={() => select(pos)}>
               {item.title}
@@ -36,8 +37,8 @@ export default function Work() {
           ))}
         </div>
         <div className="work-steps">
-          <button aria-label="Previous project" onClick={() => step(-1)}><FiChevronLeft /></button>
-          <button aria-label="Next project" onClick={() => step(1)}><FiChevronRight /></button>
+          <button className="action round" aria-label="Previous project" onClick={() => step(-1)}><FiChevronLeft /></button>
+          <button className="action round" aria-label="Next project" onClick={() => step(1)}><FiChevronRight /></button>
         </div>
       </div>
       <span role="status" className="sr-only">{project.title}, {index + 1} of {featured.length}</span>

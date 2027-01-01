@@ -32,18 +32,18 @@ const NotFound = () => {
           this site is reachable from one of these:
         </p>
         <nav className="notfound-links" aria-label="Where to go instead">
-          <Link to="/" className="notfound-link" data-cursor="disable">
+          <Link to="/" className="notfound-link action" data-cursor="disable">
             Home
           </Link>
-          <Link to="/myworks" className="notfound-link" data-cursor="disable">
+          <Link to="/myworks" className="notfound-link action" data-cursor="disable">
             All projects
           </Link>
-          <Link to="/play" className="notfound-link" data-cursor="disable">
+          <Link to="/play" className="notfound-link action" data-cursor="disable">
             Chess &amp; AI assistant
           </Link>
           <a
             href={`mailto:${config.contact.email}`}
-            className="notfound-link"
+            className="notfound-link action"
             data-cursor="disable"
           >
             {config.contact.email}

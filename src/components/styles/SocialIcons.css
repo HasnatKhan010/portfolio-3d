@@ -1,3 +1,1 @@
-.social-icons { display: flex; align-items: center; gap: 14px; }
-.social-icons a { display: grid; place-items: center; padding: 6px; font-size: 21px; transition: transform .2s; }
-.social-icons a:hover { transform: translateY(-3px); }
+.social-icons { display: flex; align-items: center; gap: 10px; }

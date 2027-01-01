@@ -371,20 +371,7 @@
 }
 
 .career-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   margin-top: 18px;
-  font-size: 12.5px;
-  letter-spacing: 0.4px;
-  color: var(--accentColor);
-  border-bottom: 1px solid rgba(194, 164, 255, 0.35);
-  padding-bottom: 2px;
-  transition: border-color 0.25s ease;
-}
-
-.career-link:hover {
-  border-color: var(--accentColor);
 }
 
 @media only screen and (max-width: 1400px) {

@@ -27,7 +27,7 @@ for (const cert of config.certifications) {
 
 const Verify = ({ url, label }: { url: string; label: string }) => (
   <a
-    className="certs-verify"
+    className="certs-verify action"
     href={url}
     target="_blank"
     rel="noopener noreferrer"

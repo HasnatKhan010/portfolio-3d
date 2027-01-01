@@ -19,12 +19,8 @@
 .project summary:hover { color: var(--accentColor); }
 .project-notes { padding-bottom: 18px; animation: project-arrive .3s ease; }
 .project .project-notes p { font-size: 15px; margin-top: 6px; }
-.project-links, .project-links a { display: flex; align-items: center; gap: 10px; }
-.project-links { gap: 26px; flex-wrap: wrap; }
-.project-links a { min-height: 46px; font-size: 15px; font-weight: 580; }
-.project-links a:first-child { background: var(--accentColor); color: var(--backgroundColor); padding: 0 20px; border-radius: 40px; transition: background-color .2s; }
-.project-links a:first-child:hover { background: var(--accentLight); }
-.project-links svg { font-size: 18px; }
+.project-links { display: flex; gap: 12px; flex-wrap: wrap; }
+.project-links a.action { min-height: 46px; }
 .lab {
   width: 100%;
   box-sizing: border-box;
@@ -46,7 +42,7 @@
   background: #ffffff03;
   border-bottom: 1px solid #ffffff1a;
 }
-.lab-toolbar button { color: #fff; min-height: 44px; }
+.lab-toolbar button.action { min-height: 36px; font-size: inherit; padding-inline: 12px; }
 .lab-toolbar button:hover { color: var(--accentColor); }
 .lab-content { height: clamp(370px, 66cqw, 530px); position: relative; }
 .product-image { width: 100%; height: 100%; object-fit: contain; display: block; animation: project-arrive .3s ease; }
@@ -60,8 +56,8 @@
   .lab-toolbar { font-size: 12px; padding-block: 2px; }
   .lab-content { height: 338px; }
   .lab { border-radius: 15px; }
-  .project-links { gap: 15px; }
-  .project-links a { font-size: 14px; gap: 7px; }
-  .project-links a:first-child { padding: 0 14px; }
+  .project-links { gap: 8px; }
+  .lab-toolbar { padding: 6px 10px; }
+  .lab-toolbar button.action { padding-inline: 8px; gap: 5px; }
   .project h3 { margin-bottom: 12px; }
 }

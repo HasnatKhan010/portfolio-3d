@@ -6,7 +6,7 @@ export default function SocialIcons({ labels = false }: { labels?: boolean }) {
   return (
     <div className="social-icons">
       {config.contact.socials.map(({ label, url, icon }) => (
-        <a key={icon} href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+        <a className={labels ? "action" : "action round"} key={icon} href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
           {icon === "github" ? <FaGithub /> : <FaLinkedinIn />}
           {labels && label}
         </a>
