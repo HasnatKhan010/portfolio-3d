@@ -1,4 +1,4 @@
-import { answers, directTopic, QUESTION_LIMIT } from "../src/utils/portfolioAnswers.js";
+import { answers, directTopic, fallbackTopic, QUESTION_LIMIT } from "../src/utils/portfolioAnswers.js";
 import { createLimits } from "../server/chatLimits.js";
 
 type Request = {
@@ -95,8 +95,9 @@ export default async function handler(req: Request, res: Response) {
   const direct = directTopic(input.question);
   if (direct) return res.status(200).json({ topic: direct });
 
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) return fail(503, "Portfolio search unavailable.");
+  const fallback = () => res.status(200).json({ topic: fallbackTopic(input.question), local: true });
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey) return fallback();
   const busy = limits.reserve(Date.now());
   if (busy) return limited(busy);
   try {
@@ -117,12 +118,23 @@ export default async function handler(req: Request, res: Response) {
       }),
     });
     if (response.status === 429) return limited(60);
-    if (!response.ok) return fail(502, "Portfolio search unavailable.");
+    if (!response.ok) {
+      // Only record a status and known provider error category. Never log
+      // headers, raw error messages, prompts, IP addresses or responses.
+      const error = await response.json().catch(() => null) as { error?: { code?: unknown } } | null;
+      const code = error?.error?.code;
+      const known = ["invalid_api_key", "model_decommissioned", "model_not_found",
+        "organization_restricted", "json_validate_failed", "model_permission_blocked"];
+      console.warn("Portfolio classifier HTTP", response.status,
+        typeof code === "string" && known.includes(code) ? code : "other");
+      return fallback();
+    }
     const data = await response.json() as { choices?: { message?: { content?: unknown } }[] };
     const topic = selectTopic(data?.choices?.[0]?.message?.content);
     return res.status(200).json({ topic });
-  } catch {
-    return fail(502, "Portfolio search unavailable.");
+  } catch (error) {
+    console.warn("Portfolio classifier", error instanceof Error && error.name === "TimeoutError" ? "timeout" : "transport or invalid JSON");
+    return fallback();
   } finally {
     limits.release();
   }

@@ -1,4 +1,4 @@
-import { answers, directTopic, REFUSAL } from "../../utils/portfolioAnswers.js";
+import { answers, fallbackTopic, REFUSAL } from "../../utils/portfolioAnswers.js";
 
 export type Turn = {
   role: "user" | "assistant";
@@ -31,10 +31,9 @@ export const askPortfolio: Reply = async (history, signal) => {
   }
   if (!response.ok) throw new Error("Chat service unavailable");
   const data = await response.json();
-  return fromCatalog(data?.topic);
+  return { ...fromCatalog(data?.topic), local: data?.local === true };
 };
 
 export function localReply(question: string): Turn {
-  const topic = directTopic(question) ?? (/\bprojects?\b/i.test(question) ? "projects" : "decline");
-  return { ...fromCatalog(topic), local: true };
+  return { ...fromCatalog(fallbackTopic(question)), local: true };
 }
