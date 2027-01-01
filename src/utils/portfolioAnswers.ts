@@ -94,3 +94,28 @@ export function directTopic(question: string): string | undefined {
   if (/^(which projects should i see|projects|show me (his |the |hasnat.s )?projects)[?.! ]*$/.test(text)) return "projects";
   return undefined;
 }
+
+// When the provider is unavailable, match descriptions against specific public
+// entries. Do not guess a project if the question could describe several.
+const aliases: [RegExp, string][] = [
+  [/\b(price series|price forecast\w*|time series|lightgbm)\b/, "project-17"],
+  [/\b(3d|reconstruction|photos?|computer vision|gaussian splatting)\b/, "project-16"],
+  [/\b(document search|revisions?|briefs?|document retrieval)\b/, "project-18"],
+  [/\b(preference learning|book covers?)\b/, "project-19"],
+  [/\b(urdu|cross.script|multilingual)\b/, "project-1"],
+  [/\b(maintenance|machine failure|predictive maintenance)\b/, "project-3"],
+  [/\b(cleaning|cleaner|rust|10m rows)\b/, "project-20"],
+  [/\b(artificial intelligence|ml|python|languages|frameworks|tech stack)\b/, "skills"],
+  [/\b(based|location|time ?zone)\b/, "location"],
+  [/\b(who is he|what does (he|hasnat) do|about him|introduce hasnat)\b/, "profile"],
+];
+
+export function fallbackTopic(question: string): string {
+  const direct = directTopic(question);
+  if (direct) return direct;
+  const text = question.normalize("NFKC").toLowerCase();
+  const matches = aliases.filter(([pattern, key]) => pattern.test(text) && answers.has(key));
+  if (matches.length === 1) return matches[0][1];
+  if (/\b(projects?|portfolio|built)\b/.test(text)) return "projects";
+  return "decline";
+}
