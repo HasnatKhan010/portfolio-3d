@@ -1,0 +1,44 @@
+.ai-buddy { pointer-events: none; }
+.ai-buddy .buddy-launch, .buddy-panel { pointer-events: auto; }
+.ai-buddy .buddy-launch {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 168px;
+  height: 158px;
+  transform-origin: center bottom;
+  border-radius: 45%;
+  transition: opacity .16s;
+  touch-action: pan-y pinch-zoom;
+}
+body:has(.header[data-open=true]) .buddy-launch { visibility: hidden; }
+.buddy-launch .panda {
+  position: absolute;
+  top: -86px;
+  left: -36px;
+  width: 240px;
+  height: 270px;
+  pointer-events: none;
+}
+.buddy-launch .buddy-tip { scale: var(--label-scale, 1); transform-origin: right center; }
+.buddy-launch[data-side="left"] .buddy-tip {
+  left: calc(100% + 8px);
+  right: auto;
+  transform-origin: left center;
+}
+.buddy-portrait {
+  display: grid;
+  align-items: end;
+  width: 54px;
+  height: 48px;
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  border-radius: 16px;
+  overflow: hidden;
+  flex: none;
+}
+.buddy-portrait canvas { display: block; width: 100%; }
+@media (max-width: 340px) {
+  .landing-footer .social-icons .action.round { width: 38px; min-height: 38px; height: 38px; }
+}
+@media (hover: none) { .buddy-tip { display: none; } }

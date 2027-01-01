@@ -3,8 +3,10 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import "./App.css";
+import { useActionLight } from "./components/utils/useActionLight";
 
 import MainContainer from "./components/MainContainer";
+import AIBuddy from "./components/ai-buddy";
 const MyWorks = lazy(() => import("./pages/MyWorks"));
 const Play = lazy(() => import("./pages/Play"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -25,7 +27,13 @@ function RoutePosition() {
   return null;
 }
 
+function PortfolioAssistant() {
+  const { pathname } = useLocation();
+  return pathname === "/" || pathname === "/myworks" ? <AIBuddy /> : null;
+}
+
 const App = () => {
+  useActionLight();
   return (
     <BrowserRouter>
       <RoutePosition />
@@ -59,6 +67,7 @@ const App = () => {
           }
         />
       </Routes>
+      <PortfolioAssistant />
       {import.meta.env.VITE_VERCEL_ANALYTICS === "true" && (
         <><Analytics /><SpeedInsights /></>
       )}

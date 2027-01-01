@@ -1,12 +1,12 @@
 import type * as THREE from "three";
 import gsap from "gsap";
-import { prefersReducedMotion } from "../../utils/reducedMotion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function startTimeline() {
-  const context = gsap.context(setAllTimeline);
+  const context = gsap.matchMedia();
+  context.add("(prefers-reduced-motion: no-preference)", setAllTimeline);
   return () => context.revert();
 }
 
@@ -97,26 +97,6 @@ export function setCharTimeline(
 }
 
 function setAllTimeline() {
-  if (prefersReducedMotion()) {
-    /* Both timelines below are pure entrances — a spine that draws itself
-       down the career list, and cards that rise as they enter. Their finished
-       state is the whole content, so it is applied directly.
-
-       .career-dot is the exception worth naming: its pulse is a CSS keyframe
-       (Career.css) set to `infinite`, and the animated path relies on the
-       tween below to hand it an iteration count of 1 to settle it. Nothing
-       hands it anything here, so index.css stops it in the same media query
-       that got us into this branch. */
-    gsap.set(".career-timeline", { maxHeight: "100%", opacity: 1 });
-    gsap.set(".career-info-box", { opacity: 1 });
-    gsap.set([".certs-section h2", ".certs-lede", ".certs-card"], {
-      opacity: 1,
-      y: 0,
-    });
-    gsap.set(".certs-standalone", { opacity: 1 });
-    return;
-  }
-
   const careerTimeline = gsap.timeline({
     scrollTrigger: {
       trigger: ".career-section",
