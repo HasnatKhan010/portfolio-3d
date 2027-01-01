@@ -18,6 +18,10 @@ export default function Contact() {
 
   useEffect(() => {
     const element = footer.current!;
+    if (!window.IntersectionObserver) {
+      element.classList.add("arrived");
+      return;
+    }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         element.classList.add("arrived");

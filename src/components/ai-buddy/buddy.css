@@ -1,0 +1,237 @@
+.ai-buddy {
+  --shell: oklch(94% .011 85);
+  --edge: oklch(76% .012 85);
+  --key: oklch(98% .006 85);
+  --ink: oklch(22% .009 165);
+  --quiet: oklch(42% .012 165);
+  --glass: oklch(18% .009 165);
+  --screen: oklch(24% .012 165);
+  --dim: oklch(81% .014 165);
+  --mint: oklch(92% .125 167);
+  --signal: oklch(73% .18 42);
+  --warning: oklch(86% .12 80);
+  --error: oklch(80% .13 35);
+  --case-shadow: inset 0 2px 1px #fff, inset 0 -3px 2px #0002, 0 3px 0 var(--edge),
+    0 8px 12px #0004, 0 22px 56px #0006;
+  --glass-shadow: inset 0 3px 6px #0009, 0 -1px 1px #0006, 0 2px 1px #fff;
+  --spring: linear(0, .135 5%, .417 10%, .697 15%, .903 20%, 1.022 25%, 1.071 30%,
+    1.075 35%, 1.042 45%, 1.008 55%, .994 65%, 1);
+  --gutter: clamp(16px, 2.4vw, 36px);
+  --legend: Consolas, "Liberation Mono", monospace;
+  position: fixed;
+  z-index: 110;
+  right: max(var(--gutter), env(safe-area-inset-right));
+  bottom: max(var(--gutter), env(safe-area-inset-bottom));
+  font: 430 14px/1.5 Geist, sans-serif;
+  color-scheme: light;
+  color: var(--ink);
+}
+.ai-buddy *, .ai-buddy *::after, .ai-buddy *::before { box-sizing: border-box; }
+.ai-buddy button {
+  border: none;
+  background: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.ai-buddy button:disabled { cursor: default; }
+.ai-buddy button:focus-visible, .ai-buddy a:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+.buddy-panel {
+  background: linear-gradient(132deg, var(--key), var(--shell) 45%, #d8d6ce);
+  box-shadow: var(--case-shadow);
+  border-radius: 28px;
+}
+.buddy-tip {
+  position: absolute;
+  right: calc(100% + 8px);
+  bottom: 28px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 620;
+  padding: 9px 12px;
+  border-radius: 16px;
+  color: var(--key);
+  background: var(--glass);
+  box-shadow: 0 5px 18px #0004;
+  pointer-events: none;
+  opacity: 0;
+  translate: 6px 0;
+  transition: opacity .2s, translate .3s var(--spring);
+}
+.buddy-launch:focus-visible .buddy-tip { opacity: 1; translate: 0 0; }
+.buddy-tip kbd { font: 12px var(--legend); color: var(--mint); }
+.buddy-panel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(372px, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100dvh - 2 * var(--gutter) - env(safe-area-inset-bottom));
+  padding: 12px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transform-origin: calc(100% - 36px) calc(100% - 32px);
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(.72) translateY(8px);
+  transition: opacity .15s, transform .165s cubic-bezier(.4,0,1,1), visibility 0s .17s;
+}
+.ai-buddy[data-open=true] .buddy-launch { opacity: 0; pointer-events: none; }
+.ai-buddy[data-open=true] .buddy-panel {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .18s, transform .46s var(--spring);
+}
+.buddy-head, .buddy-compose { display: flex; align-items: center; gap: 8px; flex: none; }
+.buddy-head { padding: 3px 4px; }
+.buddy-head > div { flex: 1; padding-left: 4px; }
+.buddy-head h2 { font: 690 20px/1.2 Geist, sans-serif; letter-spacing: -.045em; margin: 0; }
+.buddy-status, .buddy-turn span, .buddy-wait {
+  font: 600 11px/1.4 var(--legend);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.buddy-status { color: var(--quiet); display: flex; gap: 6px; align-items: center; }
+.buddy-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #208265;
+  box-shadow: inset 0 1px 2px #0006, 0 1px 0 #fff;
+}
+.buddy-head:has([data-mood="thinking"]) .buddy-status::before { background: var(--signal); }
+.buddy-head::after {
+  content: "";
+  width: 26px;
+  height: 22px;
+  order: 1;
+  margin-inline: 4px 12px;
+  background: radial-gradient(circle, #494943 1px, #fffb 1.6px, transparent 2px) 0 0 / 6px 6px;
+}
+.buddy-head .buddy-key { order: 2; }
+@media (max-width: 360px) { .buddy-head::after { display: none; } }
+.ai-buddy .buddy-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(var(--key), #e7e4df);
+  box-shadow: inset 0 1px 1px #fffc, 0 2px 0 #0003, 0 3px 5px #0002;
+  transition: transform .3s var(--spring), box-shadow .2s, filter .2s;
+}
+.buddy-key svg { width: 18px; height: 18px; stroke-width: 2.2; transition: rotate .3s var(--spring); }
+.buddy-key:disabled svg { opacity: .45; }
+.buddy-display {
+  color: var(--key);
+  background: linear-gradient(135deg, var(--screen), var(--glass));
+  box-shadow: var(--glass-shadow);
+  border-radius: 16px;
+  height: clamp(216px, 38dvh, 300px);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #777b75 transparent;
+  padding: 16px;
+}
+.buddy-start { display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+.buddy-start p {
+  margin: 0 0 16px;
+  max-width: 17ch;
+  text-wrap: balance;
+  font-size: 24px;
+  font-weight: 620;
+  letter-spacing: -.044em;
+  line-height: 1.17;
+}
+.buddy-start button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  text-align: left;
+  color: var(--dim);
+  transition: color .18s, translate .3s var(--spring);
+}
+.buddy-start svg { color: var(--mint); width: 17px; height: 17px; flex: none; }
+.buddy-start svg:last-child { margin-left: auto; color: inherit; }
+.buddy-turn { margin-bottom: 15px; overflow-wrap: anywhere; }
+.buddy-turn:last-child { margin-bottom: 0; }
+.buddy-turn span, .buddy-wait { color: var(--mint); }
+.buddy-turn[data-local=true] span { color: var(--warning); }
+.buddy-turn[data-role=user] span { color: var(--dim); }
+.buddy-turn p { margin: 4px 0 0; white-space: pre-wrap; line-height: 1.56; }
+.buddy-turn a { display: inline-block; color: var(--mint); margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
+.buddy-turn a svg { vertical-align: middle; }
+.buddy-wait i { display: inline-block; background: currentColor; width: 3px; height: 3px; margin-left: 4px; animation: buddy-wait .75s infinite alternate; }
+.buddy-wait i:nth-child(2) { animation-delay: .14s; }
+.buddy-wait i:nth-child(3) { animation-delay: .28s; }
+@keyframes buddy-wait { to { translate: 0 -4px; } }
+.buddy-compose {
+  border-radius: 16px;
+  background: #d9d7cf;
+  padding: 6px;
+  box-shadow: inset 0 2px 4px #0002, 0 1px #fff;
+}
+.buddy-compose:focus-within { box-shadow: inset 0 2px 4px #0003, 0 1px #fff, 0 0 0 2px #69665d; }
+.buddy-compose input {
+  min-width: 0;
+  flex: 1;
+  border: none;
+  padding-left: 8px;
+  font: inherit;
+  font-size: 16px;
+  background: none;
+  color: var(--ink);
+  outline: none;
+}
+.buddy-compose input::placeholder { color: var(--quiet); }
+.ai-buddy .buddy-send { background: var(--signal); border-radius: 12px; }
+.buddy-send svg { width: 22px; height: 22px; stroke-width: 2.5; }
+
+@media (hover:hover) and (pointer:fine) {
+  .buddy-launch:hover .buddy-tip { opacity: 1; translate: 0 0; }
+  .buddy-start button:hover { translate: 3px 0; color: white; }
+  .buddy-key:enabled:hover { transform: translateY(-2px); filter: brightness(1.05); }
+  .buddy-head .buddy-key:enabled:hover svg { rotate: -32deg; }
+}
+.ai-buddy .buddy-key:enabled:active {
+  transform: translateY(2px) scale(.97);
+  transition-duration: 85ms;
+  box-shadow: inset 0 1px 1px #fff9;
+}
+.ai-buddy .buddy-start button:active { color: var(--mint); translate: 1px 1px; }
+@media (max-width: 480px) {
+  .ai-buddy { --gutter: 12px; }
+  .buddy-panel { padding-inline: 10px; }
+  .buddy-display { height: clamp(210px, 33dvh, 272px); }
+}
+@media (max-width: 350px) {
+  .buddy-head { gap: 5px; padding-inline: 0; }
+  .buddy-head h2 { font-size: 17px; }
+  .buddy-display { padding: 13px; }
+  .buddy-start button { font-size: 13px; gap: 6px; }
+  .buddy-start p { font-size: 20px; }
+}
+@media (max-height: 480px) {
+  .ai-buddy { --gutter: 10px; }
+  .buddy-panel { gap: 8px; padding-block: 8px 12px; }
+  .buddy-head { padding-block: 0; }
+}
+.ai-buddy[data-open=false] .buddy-panel { pointer-events: none; }
+.ai-buddy[data-open=false] .buddy-panel *, .ai-buddy[data-open=true] .buddy-launch * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-buddy *, .ai-buddy *::before, .ai-buddy *::after { animation: none; transition: none; }
+  .ai-buddy .buddy-key:hover { transform: none; }
+}

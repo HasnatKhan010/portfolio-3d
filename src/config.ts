@@ -861,6 +861,6 @@ export const config = {
     searchDepth: 12,
     /** Opening line for the assistant. It says what it is. */
     chatGreeting:
-      "Hi, I’m an AI assistant answering questions about Hasnat’s work. Ask me about computer vision, search, forecasting or my internships.",
+      "Hi, I’m an AI assistant answering questions about Hasnat’s work. Ask me about computer vision, search, forecasting or his internships.",
   },
 };

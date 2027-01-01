@@ -310,10 +310,9 @@
 }
 
 .career-kind {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1.8px;
   text-transform: uppercase;
-  /* 0.35 measured 3.14:1 at 10px uppercase. 0.48 is 5.1:1. */
   color: rgba(255, 255, 255, 0.48);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 20px;
@@ -416,3 +415,10 @@
 .career-info h3 { line-height: 1.15; }
 .career-role { min-width: 0; }
 .career-role h4 { overflow-wrap: anywhere; }
+/* Leave the companion a clear path beside the timeline on small screens. */
+@media (max-width: 600px) {
+  .career-info-in, .career-detail { padding-left: 44px; }
+  .career-info-in p.career-meta, .career-info-box .career-detail p { padding-left: 0; }
+  .career-info h3 { width: auto; overflow-wrap: anywhere; }
+  .career-info-in { flex-wrap: wrap; }
+}

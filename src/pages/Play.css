@@ -803,3 +803,6 @@ body:has(.play-page) {
     max-width: 540px;
   }
 }
+
+.chat-message .message-content { white-space: pre-line; overflow-wrap: anywhere; }
+.chat-message .message-content a { display: block; margin-top: 8px; color: var(--accentLight); }

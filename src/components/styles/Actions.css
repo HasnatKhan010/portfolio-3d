@@ -1,6 +1,9 @@
 /* Shared button surfaces. Individual sections own spacing and icon direction. */
 :root {
-  --action-ease: cubic-bezier(.2,.8,.2,1);
+  --action-ease: cubic-bezier(.22,.78,.18,1);
+  --action-spring: linear(0,.21 9%,.61 23%,.91 37%,1.035 53%,1.018 68%,.997 84%,1);
+  --glass-face: linear-gradient(#ffffff14, transparent 55%), #171321bf;
+  --glass-depth: inset 0 1px #ffffff1f, inset 0 -2px #08051055, 0 2px 0 #08051070, 0 6px 16px #08051036;
 }
 :root .action {
   position: relative;
@@ -14,26 +17,26 @@
   box-sizing: border-box;
   padding: 0 19px;
   min-height: 44px;
-  border: 1px solid #e2d2ff40;
+  border: 1px solid #e2d2ff47;
   border-radius: 999px;
   color: #f9f6ff;
-  background: linear-gradient(115deg, #ffffff0c, #ffffff02), #17122299;
-  box-shadow: inset 0 1px #ffffff0a, 0 3px 10px #08051018;
+  background: var(--glass-face);
+  box-shadow: var(--glass-depth);
   font-family: inherit;
   font-size: 15px;
   font-weight: 550;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: translate .32s var(--action-ease), scale .26s var(--action-ease),
+  transition: translate .34s var(--action-spring), scale .34s var(--action-spring),
     box-shadow .3s, filter .2s, border-color .28s, background-color .28s, color .24s;
 }
 :root .action.primary {
   color: #190e2a;
   font-weight: 620;
-  background: linear-gradient(115deg, #e1c8ff, var(--accentColor) 65%, #b69aff);
+  background: var(--accentColor);
   border-color: #e4cdff91;
-  box-shadow: inset 0 1px 0 #ffffff6b, 0 4px 20px #9965ff24;
+  box-shadow: inset 0 1px #ffffffa8, inset 0 -2px #190e2a22, 0 3px 0 #72519a, 0 7px 22px #08051055;
 }
 :root .action.round {
   padding: 0;
@@ -57,21 +60,83 @@
   pointer-events: none;
 }
 .action::before {
-  background: radial-gradient(ellipse at 50% 100%, #c4a6ff4d, transparent 75%);
-  opacity: 0;
-  transform: translateY(50%);
-  transition: opacity .28s, transform .38s var(--action-ease);
+  background: #ffffff10;
+  border-radius: inherit;
+  transform: translateY(105%);
+  transition: transform .4s var(--action-ease);
 }
 .action::after {
-  background: linear-gradient(110deg, transparent 24%, #ffffff26 47%, transparent 70%);
-  transform: translateX(-110%);
+  background: radial-gradient(80px circle at var(--light-x, 50%) var(--light-y, 0px), #ffffff38, transparent);
+  opacity: 0;
+  transition: opacity .32s ease;
 }
-.action.primary::after { background: linear-gradient(110deg, transparent 25%, #ffffff85 50%, transparent 75%); }
-@keyframes sweep { to { transform: translateX(110%); } }
-@keyframes arrow-drop {
-  0%, 100% { translate: 0 0; }
-  42% { translate: 0 3px; }
-  72% { translate: 0 -1px; }
+
+/* The main action unfolds from the same disc that holds the arrow. */
+.action.primary-link { --port: 38px; }
+.action.primary-link::before {
+  background: #211334;
+  transform: none;
+  clip-path: circle(var(--reveal, calc(var(--port) / 2)) at calc(100% - var(--port-inset, 7px) - var(--port) / 2) 50%);
+  transition: clip-path .46s var(--action-ease);
+}
+.action-label, .action-port {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.action-label { line-height: 1.45; }
+.action-label > *, .action-port > * {
+  grid-area: 1 / 1;
+  transition: transform .42s var(--action-ease);
+}
+.action-label > :last-child { transform: translateY(105%); }
+.action-port {
+  --flight-x: 135%;
+  --flight-y: -135%;
+  width: 1.25em;
+  height: 1.25em;
+}
+.action-port.down { --flight-x: 0%; --flight-y: 175%; }
+.action-port > svg { width: 1.1em; height: 1.1em; stroke-width: 2.2; }
+.action-port > svg:last-child { --move: calc(var(--icon-travel, 0) - 1); }
+.action-port > svg { transform: translate(calc(var(--move, 0) * var(--flight-x)), calc(var(--move, 0) * var(--flight-y))); }
+.primary-link .action-port {
+  width: var(--port);
+  height: var(--port);
+  border-radius: 50%;
+  color: #f9f6ff;
+  transition: background-color .32s, color .32s, scale .42s var(--action-spring);
+}
+.cv-link .action-port { color: var(--accentLight); }
+.sky-track {
+  display: flex;
+  align-items: center;
+  width: 35px;
+  padding: 2px;
+  border-radius: 20px;
+  background: #110e19;
+  box-shadow: inset 0 2px 3px #0009, 0 1px 0 #ffffff40;
+}
+.sky-track > span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accentColor);
+  box-shadow: inset 0 1px #ffffffad, 0 2px 4px #0007;
+  translate: 15px 0;
+  transition: translate .46s var(--action-spring), background-color .3s;
+}
+.sky-track > span svg { width: 11px; height: 11px; fill: #211334; color: #211334; }
+.sky-switch[data-paused=true] .sky-track > span { translate: 0; background: #f9f6ff; }
+@keyframes icon-rise {
+  0% { transform: translateY(0); }
+  38% { transform: translateY(-165%); opacity: 0; }
+  39% { transform: translateY(165%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
 }
 @keyframes icon-in { from { opacity: 0; scale: .55; rotate: -32deg; } }
 @keyframes expand-in { from { opacity: 0; translate: 0 -5px; } }
@@ -131,7 +196,8 @@ summary { transition: color .25s, padding .28s var(--action-ease); }
 details[open] > summary { color: var(--accentLight); }
 .certs-courses summary { min-height: 40px; }
 @media (prefers-reduced-motion: no-preference) {
-  .primary-link svg { animation: arrow-drop .85s .45s 2; }
+  :root .action:is(:focus-visible, :active):not(:disabled)::before { transform: none; }
+  :root .action:is(:focus-visible, :active):not(:disabled)::after { opacity: 1; }
   .email-line button[data-copied=true] svg, .sky-switch svg, #menu-toggle svg,
   .lab-toolbar button svg { animation: icon-in .32s var(--action-ease); }
   .skill-area details[open] p, .certs-courses[open] ul,
@@ -142,11 +208,12 @@ details[open] > summary { color: var(--accentLight); }
       border-color: #d7bdffb8;
       box-shadow: inset 0 1px #ffffff1c, 0 6px 22px #9666f126;
     }
-    :root .action.primary:hover { box-shadow: inset 0 1px #ffffffab, 0 6px 26px #ac78ff52; }
-    .action:not(:disabled):hover::before { opacity: 1; transform: none; }
-    .action:not(:disabled):hover::after { animation: sweep .67s var(--action-ease); }
-    :is(.navbar-connect, .work-heading a, .career-link, .certs-verify, .chat-send-btn, .project-links a:first-child:not(:last-child), .page-link, .contact-base a, .certs-courses li a):hover svg { translate: 2px -2px; }
-    :is(.cv-link, .primary-link, .contact-links > a):hover svg { translate: 0 2px; }
+    :root .action.primary:hover { box-shadow: inset 0 1px #ffffffab, 0 3px 0 #72519a, 0 9px 24px #08051080; }
+    .action:not(:disabled):hover::before { transform: none; }
+    .action:not(:disabled):hover::after { opacity: 1; }
+    :is(.career-link, .certs-verify, .chat-send-btn, .page-link, .contact-base a, .certs-courses li a):hover svg { translate: 2px -2px; }
+    .contact-links > a:hover svg { translate: 0 2px; }
+    .social-icons .action:hover svg { animation: icon-rise .5s var(--action-ease); }
     .contact-base a:last-child:hover svg { translate: 0 -3px; }
     :is(.action[aria-label^="Previous"], .myworks-page header > a, .back-button):hover svg { translate: -3px; }
     .action[aria-label^="Next"]:hover svg { translate: 3px; }
@@ -155,9 +222,12 @@ details[open] > summary { color: var(--accentLight); }
     :is(.social-icons, .lab-toolbar, .email-line) .action:hover svg { scale: 1.12; }
     .project summary:hover, .certs-courses summary:hover { padding-inline: 6px; }
   }
+  :root .action:active:not(:disabled) {
+    box-shadow: inset 0 2px 4px #08051040, 0 1px 0 #ffffff17;
+  }
   :root :is(.action, .work-tabs button, .lab-options button, button.poster, .project-row):not(:disabled):active {
-    scale: .95;
-    translate: 0 1px;
+    scale: .97;
+    translate: 0 2px;
     transition-duration: .08s;
   }
   :root .myworks-page .project-row:not(:disabled):active { scale: .99; }
@@ -168,15 +238,32 @@ details[open] > summary { color: var(--accentLight); }
 }
 :root .action:active:not(:disabled) { border-color: var(--accentLight); }
 :root .action.primary:focus-visible { box-shadow: 0 0 0 3px #170d27, 0 0 24px #ac78ff70; }
-:root .action.primary:hover { filter: brightness(1.06); }
-@media (hover: none) {
-  .action:not(:disabled):active::before { opacity: 1; transform: none; transition-duration: .06s; }
-}
-.action:where(:not(.primary, :disabled, [aria-pressed=true], [data-copied=true])):is(:hover,:focus-visible) {
-  color: white;
-  background-color: #38264c;
+@media (prefers-reduced-motion: no-preference) {
+  .action:is(:focus-visible, :active) {
+    --label-travel: -105%;
+    --icon-travel: 1;
+    --reveal: 145%;
+    --inverted-ink: #f9f6ff;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .action:hover {
+      --label-travel: -105%;
+      --icon-travel: 1;
+      --reveal: 145%;
+      --inverted-ink: #f9f6ff;
+    }
+  }
+  .action-label > :first-child { transform: translateY(var(--label-travel, 0%)); }
+  .action-label > :last-child { transform: translateY(calc(105% + var(--label-travel, 0%))); }
+  .action-port > :first-child { --move: var(--icon-travel, 0); }
+  :root .action.primary-link { color: var(--inverted-ink, #190e2a); }
+  .primary-link .action-port {
+    background-color: var(--inverted-ink, transparent);
+    color: color-mix(in srgb, #211334 calc(100% * var(--icon-travel, 0)), #f9f6ff);
+  }
 }
 @media (max-width: 760px) {
+  .action.primary-link { --port: 32px; --port-inset: 6px; }
   :root .hero-actions a { min-height: 46px; font-size: 14px; gap: 7px; }
   :root .hero-actions .primary-link { gap: 9px; padding: 0 6px 0 15px; }
   :root .hero-actions .cv-link { padding-inline: 14px; }
@@ -187,5 +274,13 @@ details[open] > summary { color: var(--accentLight); }
   :root .hero-actions a { font-size: 13px; }
   :root .game-controls .control-btn { padding-inline: 8px; font-size: 13px; }
   :root .hero-actions .primary-link { padding-left: 10px; gap: 5px; }
+  .sky-track { width: 30px; }
+  .sky-track > span { translate: 10px 0; }
   :root .hero-actions .cv-link { padding-inline: 9px; gap: 4px; }
+}
+
+@media (max-width: 320px) {
+  .action.primary-link { --port: 24px; }
+  :root .hero-actions a { font-size: 12px; }
+  .landing-footer .sky-switch.action { font-size: 11px; gap: 3px; padding-inline: 6px; }
 }

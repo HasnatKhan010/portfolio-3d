@@ -6,6 +6,8 @@ import StockfishEngine from "../utils/stockfishEngine";
 import { config } from "../config";
 import PageLinks from "../components/PageLinks";
 import { useDocumentMeta } from "../utils/useDocumentMeta";
+import { askPortfolio, localReply, type Turn } from "../components/ai-buddy/chat";
+import { QUESTION_LIMIT } from "../utils/portfolioAnswers";
 import "./Play.css";
 
 // Piece SVG components matching chess.com style with custom colors
@@ -44,16 +46,6 @@ const PIECE_NAMES: Record<PieceSymbol, string> = {
   k: "king",
 };
 
-interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-/* The grounding prompt is built server-side, in api/chat.ts. It is ~11,400
-   characters, which is both larger than the endpoint's per-message limit — so
-   sending it from here failed every request with HTTP 400 — and pointless
-   weight in a bundle every visitor downloads. See src/utils/systemPrompt.ts. */
-
 const Play = () => {
   useDocumentMeta(
     `Chess & AI assistant — ${config.developer.fullName}`,
@@ -78,7 +70,7 @@ const Play = () => {
   const boardRef = useRef<HTMLDivElement | null>(null);
 
   // Chat state
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
+  const [chatMessages, setChatMessages] = useState<Turn[]>([
     { role: 'assistant', content: config.play.chatGreeting }
   ]);
   const [chatInput, setChatInput] = useState('');
@@ -240,57 +232,17 @@ const Play = () => {
   };
 
   const sendMessage = async () => {
-    if (!chatInput.trim()) return;
-
-    const userMessage: ChatMessage = { role: 'user', content: chatInput };
-    setChatMessages(prev => [...prev, userMessage]);
-    setChatInput('');
+    const content = chatInput.trim();
+    if (!content || isTyping) return;
+    const history: Turn[] = [...chatMessages, { role: "user", content }];
+    setChatMessages(history);
+    setChatInput("");
     setIsTyping(true);
-
     try {
-      const messages = [
-        ...chatMessages.map(m => ({
-          role: m.role,
-          content: m.content
-        })),
-        { role: 'user', content: chatInput }
-      ];
-
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          messages: messages,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (data.choices && data.choices[0]?.message?.content) {
-        const assistantMessage: ChatMessage = {
-          role: 'assistant',
-          content: data.choices[0].message.content
-        };
-        setChatMessages(prev => [...prev, assistantMessage]);
-      } else {
-        /* The server tells us when it has no key configured, which is the
-           common case on a fork — pass that through rather than blaming
-           the network. */
-        throw new Error(data.error?.message || data.error || 'Invalid response');
-      }
-    } catch (error) {
-      console.error('Chat error:', error);
-      const detail =
-        error instanceof Error && error.message !== 'Invalid response'
-          ? ` (${error.message})`
-          : '';
-      const errorMessage: ChatMessage = {
-        role: 'assistant',
-        content: `The assistant is unreachable right now${detail}. Everything it would tell you is on this site, and ${config.contact.email} always works.`
-      };
-      setChatMessages(prev => [...prev, errorMessage]);
+      const answer = await askPortfolio(history, AbortSignal.timeout(12000));
+      setChatMessages([...history, answer]);
+    } catch {
+      setChatMessages([...history, localReply(content)]);
     } finally {
       setIsTyping(false);
     }
@@ -469,7 +421,10 @@ const Play = () => {
           >
             {chatMessages.map((msg, index) => (
               <div key={index} className={`chat-message ${msg.role}`}>
-                <div className="message-content">{msg.content}</div>
+                <div className="message-content">
+                  {msg.content}
+                  {msg.link && <a href={msg.link.href}>{msg.link.label}</a>}
+                </div>
               </div>
             ))}
             {isTyping && (
@@ -487,6 +442,7 @@ const Play = () => {
             </label>
             <input
               id="chat-input"
+              maxLength={QUESTION_LIMIT}
               type="text"
               className="chat-input"
               placeholder="Type a message..."
@@ -497,6 +453,7 @@ const Play = () => {
             />
             <button
               className="chat-send-btn action primary round"
+              disabled={isTyping || !chatInput.trim()}
               onClick={sendMessage}
               aria-label="Send message"
               data-cursor="disable"

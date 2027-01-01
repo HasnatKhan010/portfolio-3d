@@ -20,9 +20,9 @@
   z-index: -1;
   inset: 0 auto 0 0;
   border-radius: inherit;
-  background: linear-gradient(#49385e, #30223e);
-  box-shadow: inset 0 0 0 1px #dbb6ff57, inset 0 2px 4px #ffffff0d, 0 3px 12px #0003;
-  transition: transform .42s cubic-bezier(.22,.85,.2,1);
+  background: var(--accentColor);
+  box-shadow: inset 0 1px #ffffff9c, inset 0 -2px #190e2a22, 0 3px 8px #0004;
+  transition: transform .46s var(--action-spring);
 }
 .work-nav button, .project button, .myworks-page button {
   background: transparent;
@@ -41,8 +41,8 @@
   color: #bcb5c9;
   transition: color .24s, background-color .24s, scale .22s;
 }
-.work-tabs button[aria-pressed=true] { color: #faf4ff; }
-.work-tabs button:hover { color: white; background-color: #ffffff08; }
+.work-tabs button[aria-pressed=true] { color: #190e2a; }
+.work-tabs button:not([aria-pressed=true]):hover { color: white; background-color: #ffffff08; }
 .work-steps { gap: 10px; }
 @media (max-width: 760px) {
   .work-section, .myworks-page { width: 89%; }

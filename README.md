@@ -60,7 +60,7 @@ The main portfolio is available at:
 
 ### Prerequisites
 
-* Node.js
+* Node.js 22.12+ (24 recommended)
 * npm
 
 ### Install
@@ -85,9 +85,9 @@ The production build runs `tsc -b && vite build`, so TypeScript errors are caugh
 
 ---
 
-## Optional `/play` AI Assistant
+## Portfolio assistant
 
-The `/play` area can use a Groq-powered chat assistant grounded in the portfolio's own configuration data.
+The [AI Buddy component](src/components/ai-buddy/) on the homepage and project archive shares the Groq endpoint with the chat on `/play`. The panda juggles stars on the portrait’s shoulder and follows the page as you scroll. Tap it or press Ctrl+K or Cmd+K to toggle Buddy. Escape closes the panel. With reduced motion, the panda stays parked. Clear conversation resets the in-memory transcript. The face responds to text input and never requests microphone access. See [DESIGN.md](DESIGN.md) for the visual system.
 
 Create a local environment file from the example:
 
@@ -101,11 +101,15 @@ Then add your key:
 GROQ_API_KEY=your_key_here
 ```
 
-The application also works without a key. In that case, the chat experience remains available but reports that the assistant has not been configured for the deployment.
+Keep `GROQ_API_KEY` in the server environment. On Vercel, set it in production environment variables and redeploy. Never use a `VITE_` prefix or put the key in a pull request. Keep preview keys separate from production. Use a dedicated Groq project and set provider usage limits.
 
-The key is consumed server-side by [`api/chat.js`](api/chat.js) and is never exposed directly to the browser.
+The homepage, archive and chess page use the same [server endpoint](api/chat.ts). Plain Vite only serves static files, so both chat clients can also look up common questions locally. The endpoint accepts a same-origin JSON POST with one `question` of at most 600 characters and an optional `previous` catalog ID. The conversation stays in the tab. No user-supplied roles, model settings, custom URLs or tools are accepted.
 
-> The endpoint is unauthenticated. Request size and message count are capped, but a public endpoint can still consume API credits. Add an external rate limit if this deployment is intended for broad public use.
+Common topics and project names resolve without Groq. For other questions the server sends the question, optional prior ID and public topic index to Groq. Do not put confidential information in questions. The model can only choose a topic. The server checks that ID and the browser loads its answer and link from the [public catalog](src/utils/portfolioAnswers.ts). Unknown answers are declined. Model text, errors and metadata never become chat replies. A classifier can still select the wrong public record.
+
+The production Vercel firewall limits paths starting with `/api/chat` to 8 requests per IP every 60 seconds. Configure the same rule on forks. The function also has an eight-per-minute client limit, a 4 KiB request check, three concurrent provider calls, 24 calls per minute, 300 per day, 32 output tokens and an eight-second timeout. Function limits are local to each warm instance and reset on cold starts. They do not impose an account-wide spending cap. HTTP 429 signals throttling. Origin checks prevent cross-site browser calls but do not authenticate visitors.
+
+Run `npm test` to exercise the chat policy and rate limits with no real API key. Run `npm run lint` and `npm run build` before deployment.
 
 ---
 

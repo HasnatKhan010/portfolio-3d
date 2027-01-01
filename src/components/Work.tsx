@@ -1,3 +1,4 @@
+import ActionLabel from "./ActionLabel";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowUpRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
@@ -16,7 +17,7 @@ export default function Work() {
     <section className="work-section" id="work" aria-labelledby="work-title">
       <div className="work-heading">
         <h2 id="work-title">Selected work</h2>
-        <Link className="action" to="/myworks">All {config.projects.length} projects <FiArrowUpRight /></Link>
+        <Link className="action" to="/myworks"><ActionLabel icon={FiArrowUpRight}>{`All ${config.projects.length} projects`}</ActionLabel></Link>
       </div>
       <div className="work-nav">
         <div className="work-tabs" role="group" aria-label="Featured projects" onKeyDown={e => {

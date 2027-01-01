@@ -1,3 +1,4 @@
+import ActionLabel from "./ActionLabel";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { FiArrowUpRight, FiGithub, FiPlus, FiImage, FiCommand } from "react-icons/fi";
 import type { Project } from "../config";
@@ -62,7 +63,7 @@ export default function ProjectCard({ project }: { project: Project }) {
           </details>
         )}
         <div className="project-links">
-          {demo && <a className="action primary" href={demo} target="_blank" rel="noopener noreferrer">Open demo <FiArrowUpRight /></a>}
+          {demo && <a className="action primary" href={demo} target="_blank" rel="noopener noreferrer"><ActionLabel icon={FiArrowUpRight}>Open demo</ActionLabel></a>}
           <a className={demo ? "action" : "action primary"} href={link} target="_blank" rel="noopener noreferrer"><FiGithub /> Source code</a>
         </div>
       </div>

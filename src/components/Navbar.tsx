@@ -1,3 +1,4 @@
+import ActionLabel from "./ActionLabel";
 import { useEffect, useState } from "react";
 import { FiArrowUpRight, FiMenu, FiX } from "react-icons/fi";
 import { Link } from "react-router-dom";
@@ -34,7 +35,7 @@ const Navbar = () => {
           <a href="#certifications">Credentials</a>
           <Link to="/play">Play</Link>
         </nav>
-        <a href="#contact" className="navbar-connect action" onClick={() => setOpen(false)}>Let’s talk <FiArrowUpRight /></a>
+        <a href="#contact" className="navbar-connect action" onClick={() => setOpen(false)}><ActionLabel icon={FiArrowUpRight}>Let’s talk</ActionLabel></a>
       </div>
     </header>
   );

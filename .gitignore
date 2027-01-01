@@ -26,6 +26,9 @@ dist-ssr
 
 backup/
 .env
+.env.*
+!.env.example
+.test-build/
 .vercel
 
 # Local tooling config, not part of the site
